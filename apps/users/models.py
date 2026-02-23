@@ -47,24 +47,32 @@ class User(AbstractUser):
     description = models.TextField(
         _("Description"),
         max_length=250,
+        null=True,
+        blank=True,
     )
     must_change_password = models.BooleanField(
         _("Password Expire"),
         default=False,
+        null=True,
+        blank=True,
     )
     token_version = models.PositiveBigIntegerField(
         _("Token Version"),
         default=1,
+        blank=True,
     )
     department = models.ForeignKey(
-        to= Department,
+        Department,
         on_delete=models.RESTRICT,
-        related_name="user_department"
+        related_name="user_department",
+        null=True,
+        blank=True,
     )
     position = models.CharField(
         _("Position"),
         max_length=100,
         blank=True,
+        null=True,
     )
     def rotate_token(self):
         self.token_version += 1
