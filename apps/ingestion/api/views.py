@@ -2,9 +2,11 @@ from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 
 from apps.companies.models import CompanyMembership
 from apps.ingestion.models import IngestionJob, IngestionPipelineConfig
+from apps.ingestion.exceptions import IngestionDomainError
 from apps.ingestion.services import IngestionService
 from apps.ingestion.api.serializers import IngestionJobSerializer, IngestionPipelineConfigSerializer
 from apps.users.api_permissions import HasCodePermission
@@ -39,18 +41,27 @@ class IngestionJobViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=True, methods=["post"], permission_classes=[HasCodePermission], permission_code="ingestion.job.retry")
     def retry(self, request, pk=None):
-        IngestionService.retry_job(pk, actor=request.user)
+        try:
+            IngestionService.retry_job(pk, actor=request.user)
+        except IngestionDomainError as exc:
+            raise ValidationError({"detail": str(exc)})
         return Response(status=status.HTTP_202_ACCEPTED)
 
     @action(detail=True, methods=["post"], permission_classes=[HasCodePermission], permission_code="ingestion.job.cancel")
     def cancel(self, request, pk=None):
-        IngestionService.cancel_job(pk, reason=request.data.get("reason", "Cancelled by user"), actor=request.user)
+        try:
+            IngestionService.cancel_job(pk, reason=request.data.get("reason", "Cancelled by user"), actor=request.user)
+        except IngestionDomainError as exc:
+            raise ValidationError({"detail": str(exc)})
         return Response(status=status.HTTP_200_OK)
 
     @action(detail=True, methods=["post"], permission_classes=[HasCodePermission], permission_code="ingestion.job.force_reindex")
     def reindex(self, request, pk=None):
         job = self.get_object()
-        new_job = IngestionService.force_reindex(job.document_version_id, actor=request.user)
+        try:
+            new_job = IngestionService.force_reindex(job.document_version_id, actor=request.user)
+        except IngestionDomainError as exc:
+            raise ValidationError({"detail": str(exc)})
         return Response({"job_id": str(new_job.id)}, status=status.HTTP_202_ACCEPTED)
 
 

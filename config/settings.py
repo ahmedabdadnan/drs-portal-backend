@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import timedelta
 import dj_database_url
 from django.urls import reverse_lazy
+from django.templatetags.static import static
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
 
@@ -238,91 +239,123 @@ SPECTACULAR_SETTINGS = {
 }
 
 UNFOLD = {
-    "SITE_TITLE": "AI Portal",
+    "SITE_TITLE": "AI Portal — Authority System",
     "SITE_HEADER": "AI Portal",
-    "SITE_SYMBOL": "folder",
-
-    "SITE_SUBHEADER": "Governance & Operations",
+    "SITE_SUBHEADER": "Document Intelligence & Governance",
+    "SITE_SYMBOL": "shield",
     "SITE_URL": "/",
     "SHOW_HISTORY": True,
-    "SHOW_VIEW_ON_SITE": True,
-
+    "SHOW_VIEW_ON_SITE": False,
+    "SHOW_BACK_BUTTON": True,
+    "ENVIRONMENT": "config.utils.get_environment_name",
+    "THEME": None,
+    "DASHBOARD_CALLBACK": "config.dashboard.dashboard_callback",
+    "LOGIN": {"image": lambda request: static("admin/img/login-bg.jpg")},
+    "BORDER_RADIUS": "6px",
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "command_search": True,
+        "show_all_applications": False,
         "navigation": [
             {
-                "title": _(" Manage Projects"),
+                "title": _("Dashboard"),
                 "separator": True,
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("Projects"),
-                        "icon": "folder",
-                        "link": reverse_lazy("admin:projects_project_changelist"),
-                    },
-                    {
-                        "title": _("Project Memberships"),
-                        "icon": "person",
-                        "link": reverse_lazy("admin:projects_projectmembership_changelist"),
-                    },
-                    {
-                        "title": _("Company Access"),
-                        "icon": "groups",
-                        "link": reverse_lazy("admin:projects_projectcompanyaccess_changelist"),
-                    },
-                ],
+                "collapsible": False,
+                "items": [{"title": _("Home"), "icon": "dashboard", "link": reverse_lazy("admin:index")}],
             },
             {
-                "title": _("Manage Users & Access"),
+                "title": _("Identity & Access"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
                     {"title": _("Users"), "icon": "person", "link": reverse_lazy("admin:users_user_changelist")},
-                    {"title": _("Roles"), "icon": "shield", "link": reverse_lazy("admin:users_role_changelist")},
-                    {
-                        "title": _("Permissions"),
-                        "icon": "verified_user",
-                        "link": reverse_lazy("admin:users_permission_changelist"),
-                    },
+                    {"title": _("Departments"), "icon": "apartment", "link": reverse_lazy("admin:users_department_changelist")},
                 ],
             },
             {
-                "title": _("Manage Companies"),
+                "title": _("RBAC"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
-                    {"title": _("Companies"), "icon": "apartment", "link": reverse_lazy("admin:companies_company_changelist")},
-                    {
-                        "title": _("Company Memberships"),
-                        "icon": "group",
-                        "link": reverse_lazy("admin:companies_companymembership_changelist"),
-                    },
-                    {
-                        "title": _("Certifications"),
-                        "icon": "workspace_premium",
-                        "link": reverse_lazy("admin:companies_companycertification_changelist"),
-                    },
+                    {"title": _("Roles"), "icon": "shield", "link": reverse_lazy("admin:users_role_changelist")},
+                    {"title": _("Permissions"), "icon": "lock", "link": reverse_lazy("admin:users_permission_changelist")},
+                    {"title": _("Role Assignments"), "icon": "assignment_ind", "link": reverse_lazy("admin:users_roleassignment_changelist")},
                 ],
             },
             {
-                "title": _("Manage Documents"),
+                "title": _("Companies"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Companies"), "icon": "business", "link": reverse_lazy("admin:companies_company_changelist")},
+                    {"title": _("Memberships"), "icon": "group", "link": reverse_lazy("admin:companies_companymembership_changelist")},
+                    {"title": _("Cert Types"), "icon": "verified", "link": reverse_lazy("admin:companies_certificationtype_changelist")},
+                    {"title": _("Certifications"), "icon": "workspace_premium", "link": reverse_lazy("admin:companies_companycertification_changelist")},
+                ],
+            },
+            {
+                "title": _("Projects"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Projects"), "icon": "folder_open", "link": reverse_lazy("admin:projects_project_changelist")},
+                    {"title": _("Project Memberships"), "icon": "group_work", "link": reverse_lazy("admin:projects_projectmembership_changelist")},
+                    {"title": _("Company Access"), "icon": "share", "link": reverse_lazy("admin:projects_projectcompanyaccess_changelist")},
+                ],
+            },
+            {
+                "title": _("Document Management"),
                 "separator": True,
                 "collapsible": True,
                 "items": [
                     {"title": _("Documents"), "icon": "description", "link": reverse_lazy("admin:documents_document_changelist")},
+                    {"title": _("Versions"), "icon": "history", "link": reverse_lazy("admin:documents_documentversion_changelist")},
+                    {"title": _("Chunks"), "icon": "view_module", "link": reverse_lazy("admin:documents_documentchunk_changelist")},
+                    {"title": _("Categories"), "icon": "category", "link": reverse_lazy("admin:documents_category_changelist")},
+                    {"title": _("Tags"), "icon": "label", "link": reverse_lazy("admin:documents_tag_changelist")},
+                ],
+            },
+            {
+                "title": _("Ingestion Pipeline"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
                     {
-                        "title": _("Document Versions"),
-                        "icon": "history",
-                        "link": reverse_lazy("admin:documents_documentversion_changelist"),
+                        "title": _("Ingestion Jobs"),
+                        "icon": "manufacturing",
+                        "link": reverse_lazy("admin:ingestion_ingestionjob_changelist"),
+                        "badge": "apps.ingestion.admin_utils.get_active_jobs_badge",
+                        "badge_variant": "info",
                     },
                     {
-                        "title": _("Document Chunks"),
-                        "icon": "view_stream",
-                        "link": reverse_lazy("admin:documents_documentchunk_changelist"),
+                        "title": _("Dead Letters"),
+                        "icon": "report_problem",
+                        "link": lambda request: f"{reverse_lazy('admin:ingestion_ingestionjob_changelist')}?is_dead_letter__exact=1",
+                        "badge": "apps.ingestion.admin_utils.get_dead_letter_badge",
+                        "badge_variant": "danger",
                     },
+                    {"title": _("Pipeline Config"), "icon": "tune", "link": reverse_lazy("admin:ingestion_ingestionpipelineconfig_changelist")},
                 ],
             },
         ],
     },
+    "TABS": [
+        {
+            "models": ["companies.company", "companies.companymembership", "companies.certificationtype", "companies.companycertification"],
+            "items": [
+                {"title": _("Companies"), "icon": "business", "link": reverse_lazy("admin:companies_company_changelist")},
+                {"title": _("Memberships"), "icon": "group", "link": reverse_lazy("admin:companies_companymembership_changelist")},
+                {"title": _("Cert Types"), "icon": "verified", "link": reverse_lazy("admin:companies_certificationtype_changelist")},
+                {"title": _("Certifications"), "icon": "workspace_premium", "link": reverse_lazy("admin:companies_companycertification_changelist")},
+            ],
+        },
+        {
+            "models": ["projects.project", "projects.projectmembership", "projects.projectcompanyaccess"],
+            "items": [
+                {"title": _("Projects"), "icon": "folder_open", "link": reverse_lazy("admin:projects_project_changelist")},
+                {"title": _("Members"), "icon": "group_work", "link": reverse_lazy("admin:projects_projectmembership_changelist")},
+                {"title": _("Company Access"), "icon": "share", "link": reverse_lazy("admin:projects_projectcompanyaccess_changelist")},
+            ],
+        },
+    ],
 }

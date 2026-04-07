@@ -76,10 +76,18 @@ class PortalTokenObtainPairSerializer(serializers.Serializer):
 
         refresh = RefreshToken.for_user(user)
         refresh["token_version"] = user.token_version
+        role_assignments = list(
+            user.role_assignments.filter(is_active=True).values(
+                "role__name", "scope", "company_id", "project_id"
+            )
+        )
+        refresh["roles"] = role_assignments
         access = refresh.access_token
         access["token_version"] = user.token_version
+        access["roles"] = role_assignments
         return {
             "refresh": str(refresh),
             "access": str(access),
             "token_version": user.token_version,
+            "roles": role_assignments,
         }

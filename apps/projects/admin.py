@@ -25,7 +25,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest
 from django.db import models
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 from django.contrib.postgres.fields import ArrayField
 from unfold.contrib.forms.widgets import ArrayWidget, WysiwygWidget
 
@@ -45,6 +45,9 @@ class BaseEnterpriseAdmin(ModelAdmin):
     # Unfold enhancement: when you start using input-based filters, this makes UX nicer.
     # Keep enabled by default; it doesn't hurt standard filters.
     list_filter_submit = True
+    list_filter_sheet = True
+    list_fullwidth = True
+    warn_unsaved_form = True
 
     # Reasonable defaults for internal admin operations
     list_per_page = 50
@@ -115,7 +118,7 @@ class BaseEnterpriseAdmin(ModelAdmin):
 # Inlines
 # -----------------------------
 
-class ProjectMembershipInline(admin.TabularInline):
+class ProjectMembershipInline(TabularInline):
     model = ProjectMembership
     extra = 0
     show_change_link = True
@@ -126,7 +129,7 @@ class ProjectMembershipInline(admin.TabularInline):
     readonly_fields = ("joined_at",)
 
 
-class ProjectCompanyAccessInline(admin.TabularInline):
+class ProjectCompanyAccessInline(TabularInline):
     model = ProjectCompanyAccess
     extra = 0
     show_change_link = True

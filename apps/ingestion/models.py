@@ -58,7 +58,7 @@ class IngestionJob(BaseEntity):
     next_retry_at = models.DateTimeField(null=True, blank=True)
     is_dead_letter = models.BooleanField(default=False)
 
-    idempotency_key = models.CharField(max_length=128, unique=True)
+    idempotency_key = models.CharField(max_length=255, unique=True)
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
@@ -108,7 +108,7 @@ class IngestionJob(BaseEntity):
 
     @classmethod
     @transaction.atomic
-    def create_for_version(cls, document_version, triggered_by=None):
+    def create_for_version(cls, document_version, triggered_by=None, key_suffix=None):
         document = document_version.document
         if document.state not in [Document.State.ACTIVE]:
             raise InvalidDocumentVersionStateError("Document must be active for ingestion.")
@@ -134,6 +134,8 @@ class IngestionJob(BaseEntity):
             raise IngestionJobAlreadyExistsError("An active ingestion job already exists for this version.")
 
         idempotency_key = f"{document_version.id}:{document_version.version_number}:{document_version.file_hash}"
+        if key_suffix:
+            idempotency_key = f"{idempotency_key}:{key_suffix}"
         job = cls.objects.create(
             company=document_version.company,
             project=document_version.project,
@@ -324,7 +326,11 @@ class IngestionJob(BaseEntity):
             raise IngestionJobAlreadyTerminalError("Force reindex requires terminal state.")
         for chunk in DocumentChunk.objects.filter(document_version=self.document_version, state=DocumentChunk.ChunkState.ACTIVE):
             chunk.soft_delete(actor=actor)
-        new_job = IngestionJob.create_for_version(self.document_version, triggered_by=actor)
+        new_job = IngestionJob.create_for_version(
+            self.document_version,
+            triggered_by=actor,
+            key_suffix=f"reindex-{timezone.now().timestamp()}",
+        )
         emit_event(
             "ingestion.job.reindex_triggered",
             {"old_job_id": str(self.id), "new_job_id": str(new_job.id), "actor_id": str(actor.id) if actor else None},
