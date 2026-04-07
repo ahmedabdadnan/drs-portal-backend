@@ -63,10 +63,13 @@ INSTALLED_APPS = [
     # - My Apps
     # -----------------------
 
+    "core.apps.CoreConfig",
+    "apps.departments",
     "apps.users",
     "apps.projects",
     "apps.documents",
     "apps.ingestion",
+    "apps.ai_config",
     "apps.audit",
     "apps.companies",
 
@@ -101,6 +104,7 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
+                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "config.context_processors.language_code",
@@ -209,6 +213,12 @@ THEME_VARIABLES = THEME_VARIABLES
 # ------------------------------------------------------------------------------
 CELERY_BROKER_URL = "redis://redis:6379/0"
 CELERY_RESULT_BACKEND = "redis://redis:6379/0"
+INGESTION_VAULT_MASTER_KEY = os.environ.get("INGESTION_VAULT_MASTER_KEY", "dev-only-change-me")
+ORCHESTRATOR_URL = os.environ.get(
+    "ORCHESTRATOR_URL", "http://fastapi-orchestrator.ai-orchestrator.svc.cluster.local:8000"
+)
+ORCHESTRATOR_INTERNAL_TOKEN = os.environ.get("ORCHESTRATOR_INTERNAL_TOKEN", "dev-internal-token")
+FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "6M3clE6YfIg7J3lCNfZ_OZxQ4GzQ6k2gXUhtX6FaVnY=")
 
 AUTH_USER_MODEL = "users.User"
 
@@ -239,9 +249,9 @@ SPECTACULAR_SETTINGS = {
 }
 
 UNFOLD = {
-    "SITE_TITLE": "AI Portal — Authority System",
-    "SITE_HEADER": "AI Portal",
-    "SITE_SUBHEADER": "Document Intelligence & Governance",
+    "SITE_TITLE": _("AI Portal — Authority System"),
+    "SITE_HEADER": _("AI Portal"),
+    "SITE_SUBHEADER": _("Document Intelligence & Governance"),
     "SITE_SYMBOL": "shield",
     "SITE_URL": "/",
     "SHOW_HISTORY": True,
@@ -249,7 +259,7 @@ UNFOLD = {
     "SHOW_BACK_BUTTON": True,
     "ENVIRONMENT": "config.utils.get_environment_name",
     "THEME": None,
-    "DASHBOARD_CALLBACK": "config.dashboard.dashboard_callback",
+    "DASHBOARD_CALLBACK": "core.dashboard.dashboard_callback",
     "LOGIN": {"image": lambda request: static("admin/img/login-bg.jpg")},
     "BORDER_RADIUS": "6px",
     "SIDEBAR": {
@@ -269,7 +279,7 @@ UNFOLD = {
                 "collapsible": True,
                 "items": [
                     {"title": _("Users"), "icon": "person", "link": reverse_lazy("admin:users_user_changelist")},
-                    {"title": _("Departments"), "icon": "apartment", "link": reverse_lazy("admin:users_department_changelist")},
+                    {"title": _("Departments"), "icon": "apartment", "link": reverse_lazy("admin:departments_department_changelist")},
                 ],
             },
             {
@@ -320,6 +330,10 @@ UNFOLD = {
                 "separator": True,
                 "collapsible": True,
                 "items": [
+                    {"title": _("Data Sources"), "icon": "hub", "link": reverse_lazy("admin:ingestion_datasource_changelist")},
+                    {"title": _("Vault Entries"), "icon": "key", "link": reverse_lazy("admin:ingestion_secretvaultentry_changelist")},
+                    {"title": _("Source Sync Jobs"), "icon": "sync", "link": reverse_lazy("admin:ingestion_sourcesyncjob_changelist")},
+                    {"title": _("Source Items"), "icon": "dataset", "link": reverse_lazy("admin:ingestion_sourceitem_changelist")},
                     {
                         "title": _("Ingestion Jobs"),
                         "icon": "manufacturing",
@@ -335,6 +349,24 @@ UNFOLD = {
                         "badge_variant": "danger",
                     },
                     {"title": _("Pipeline Config"), "icon": "tune", "link": reverse_lazy("admin:ingestion_ingestionpipelineconfig_changelist")},
+                ],
+            },
+            {
+                "title": _("AI Configuration"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Model Providers"), "icon": "dns", "link": reverse_lazy("admin:ai_config_modelprovider_changelist")},
+                    {"title": _("Model Registry"), "icon": "smart_toy", "link": reverse_lazy("admin:ai_config_modelregistration_changelist")},
+                    {"title": _("Orchestrator Config"), "icon": "tune", "link": reverse_lazy("admin:ai_config_orchestratorconfig_changelist")},
+                    {
+                        "title": _("Agents"),
+                        "icon": "support_agent",
+                        "link": reverse_lazy("admin:ai_config_agentdefinition_changelist"),
+                        "badge": "apps.ai_config.admin_utils.get_pending_sync_badge",
+                        "badge_variant": "warning",
+                    },
+                    {"title": _("Request Logs"), "icon": "monitoring", "link": reverse_lazy("admin:ai_config_orchestratorrequestlog_changelist")},
                 ],
             },
         ],
@@ -355,6 +387,22 @@ UNFOLD = {
                 {"title": _("Projects"), "icon": "folder_open", "link": reverse_lazy("admin:projects_project_changelist")},
                 {"title": _("Members"), "icon": "group_work", "link": reverse_lazy("admin:projects_projectmembership_changelist")},
                 {"title": _("Company Access"), "icon": "share", "link": reverse_lazy("admin:projects_projectcompanyaccess_changelist")},
+            ],
+        },
+        {
+            "models": [
+                "ai_config.modelprovider",
+                "ai_config.modelregistration",
+                "ai_config.orchestratorconfig",
+                "ai_config.agentdefinition",
+                "ai_config.orchestratorrequestlog",
+            ],
+            "items": [
+                {"title": _("Providers"), "icon": "dns", "link": reverse_lazy("admin:ai_config_modelprovider_changelist")},
+                {"title": _("Models"), "icon": "smart_toy", "link": reverse_lazy("admin:ai_config_modelregistration_changelist")},
+                {"title": _("Config"), "icon": "tune", "link": reverse_lazy("admin:ai_config_orchestratorconfig_changelist")},
+                {"title": _("Agents"), "icon": "support_agent", "link": reverse_lazy("admin:ai_config_agentdefinition_changelist")},
+                {"title": _("Logs"), "icon": "monitoring", "link": reverse_lazy("admin:ai_config_orchestratorrequestlog_changelist")},
             ],
         },
     ],

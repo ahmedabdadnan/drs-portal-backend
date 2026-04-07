@@ -8,6 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 
 COPY requirements.txt ${APP_HOME}
+# install GNU gettext for i18n message tooling
+RUN apt-get update && apt-get install -y gettext && rm -rf /var/lib/apt/lists/*
 # install python dependencies
 RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -r requirements.txt

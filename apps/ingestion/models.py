@@ -21,6 +21,7 @@ from apps.ingestion.exceptions import (
     ProjectArchivedError,
 )
 from apps.ingestion.managers import IngestionJobManager
+from apps.ingestion.source_schema import validate_omit_filters, validate_source_config
 
 
 class BaseEntity(models.Model):
@@ -33,6 +34,12 @@ class BaseEntity(models.Model):
 
 
 class IngestionJob(BaseEntity):
+    class SourceType(models.TextChoices):
+        DOCUMENT = "document", _("Document")
+        WHATSAPP = "whatsapp", _("WhatsApp")
+        EMAIL = "email", _("Email")
+        ODOO = "odoo", _("Odoo")
+
     company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="ingestion_jobs", editable=False)
     project = models.ForeignKey("projects.Project", on_delete=models.PROTECT, related_name="ingestion_jobs", null=True, blank=True)
     document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name="ingestion_jobs", editable=False)
@@ -57,6 +64,16 @@ class IngestionJob(BaseEntity):
     last_failed_at = models.DateTimeField(null=True, blank=True)
     next_retry_at = models.DateTimeField(null=True, blank=True)
     is_dead_letter = models.BooleanField(default=False)
+    source_type = models.CharField(max_length=20, choices=SourceType.choices, default=SourceType.DOCUMENT)
+    source_item = models.ForeignKey(
+        "ingestion.SourceItem",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ingestion_jobs",
+    )
+    category = models.ForeignKey("documents.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="ingestion_jobs")
+    vector_namespace = models.CharField(max_length=120, blank=True, default="")
 
     idempotency_key = models.CharField(max_length=255, unique=True)
     started_at = models.DateTimeField(null=True, blank=True)
@@ -145,6 +162,8 @@ class IngestionJob(BaseEntity):
             idempotency_key=idempotency_key,
             state=IngestionState.CREATED,
             progress_percent=0,
+            source_type=cls.SourceType.DOCUMENT,
+            vector_namespace=f"documents:{document_version.company.code.lower()}",
         )
         emit_event(
             "ingestion.job.created",
@@ -403,3 +422,95 @@ class IngestionPipelineConfig(BaseEntity):
             "ingestion.pipeline.config_updated",
             {"company_id": str(self.company_id), "changed_fields": changed, "actor_id": str(actor.id) if actor else None},
         )
+
+
+class DataSource(BaseEntity):
+    class Type(models.TextChoices):
+        DOCUMENT = "document", _("Document")
+        WHATSAPP = "whatsapp", _("WhatsApp")
+        EMAIL = "email", _("Email")
+        ODOO = "odoo", _("Odoo")
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", _("Active")
+        PAUSED = "paused", _("Paused")
+        ERROR = "error", _("Error")
+
+    class SyncMode(models.TextChoices):
+        BATCH = "batch", _("Batch")
+        REALTIME = "realtime", _("Near Realtime")
+        HYBRID = "hybrid", _("Hybrid")
+
+    company = models.ForeignKey("companies.Company", on_delete=models.CASCADE, related_name="data_sources")
+    name = models.CharField(max_length=120)
+    source_type = models.CharField(max_length=20, choices=Type.choices)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
+    sync_mode = models.CharField(max_length=20, choices=SyncMode.choices, default=SyncMode.HYBRID)
+    credentials_ref = models.CharField(max_length=255, blank=True, default="")
+    config = models.JSONField(default=dict, blank=True)
+    omit_filters = models.JSONField(default=list, blank=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ("company", "name", "source_type")
+        indexes = [models.Index(fields=["company", "source_type", "status"])]
+
+    def clean(self):
+        self.config = validate_source_config(self.source_type, self.config)
+        self.omit_filters = validate_omit_filters(self.omit_filters)
+        super().clean()
+
+
+class SourceSyncJob(BaseEntity):
+    class Status(models.TextChoices):
+        STARTED = "started", _("Started")
+        COMPLETED = "completed", _("Completed")
+        FAILED = "failed", _("Failed")
+
+    source = models.ForeignKey(DataSource, on_delete=models.CASCADE, related_name="sync_jobs")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.STARTED)
+    sync_cursor = models.CharField(max_length=255, blank=True, default="")
+    window_start = models.DateTimeField(null=True, blank=True)
+    window_end = models.DateTimeField(null=True, blank=True)
+    ingested_count = models.PositiveIntegerField(default=0)
+    failed_count = models.PositiveIntegerField(default=0)
+    last_error = models.TextField(blank=True, default="")
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["source", "status", "started_at"])]
+
+
+class SourceItem(BaseEntity):
+    source = models.ForeignKey(DataSource, on_delete=models.CASCADE, related_name="items")
+    company = models.ForeignKey("companies.Company", on_delete=models.CASCADE, related_name="source_items")
+    project = models.ForeignKey("projects.Project", on_delete=models.SET_NULL, null=True, blank=True, related_name="source_items")
+    category = models.ForeignKey("documents.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="source_items")
+    external_id = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100, blank=True, default="")
+    content_text = models.TextField(blank=True, default="")
+    content_metadata = models.JSONField(default=dict, blank=True)
+    checksum = models.CharField(max_length=128, blank=True, default="")
+    version_key = models.CharField(max_length=255, blank=True, default="")
+    ingested_at = models.DateTimeField(default=timezone.now)
+    is_latest = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ("source", "external_id", "version_key")
+        indexes = [models.Index(fields=["source", "external_id"]), models.Index(fields=["company", "project"])]
+
+
+class SecretVaultEntry(BaseEntity):
+    provider = models.CharField(max_length=30, default="internal")
+    company = models.ForeignKey("companies.Company", on_delete=models.CASCADE, related_name="vault_entries")
+    secret_type = models.CharField(max_length=50, default="source_credentials")
+    key_version = models.PositiveIntegerField(default=1)
+    nonce = models.CharField(max_length=128)
+    ciphertext = models.TextField()
+    metadata = models.JSONField(default=dict, blank=True)
+    rotated_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["company", "provider", "created_at"])]

@@ -1,0 +1,33 @@
+{% load unfold %}
+
+{% if component_class %}
+    {% component_data component_class as component %}
+{% endif %}
+
+<div style="height: {{ component.height|default:280 }}px; position: relative;">
+    <canvas
+        x-data
+        x-init="
+            new Chart($el, {
+                type: 'doughnut',
+                data: {{ component.data|safe }},
+                options: Object.assign({
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: { size: 12 },
+                                color: 'var(--color-font-default-light)',
+                            },
+                        },
+                    },
+                }, {{ component.options|default:'{}'|safe }})
+            })
+        "
+    ></canvas>
+</div>

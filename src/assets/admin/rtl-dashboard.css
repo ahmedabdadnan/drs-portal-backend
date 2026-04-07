@@ -1,0 +1,20 @@
+[dir="rtl"] .material-symbols-outlined {
+  direction: ltr;
+}
+
+[dir="rtl"] .grid p {
+  text-align: right;
+}
+
+[dir="rtl"] .grid .text-sm.text-base-500 {
+  text-align: right;
+}
+
+/* Sidebar section chevrons should point left in RTL */
+[dir="rtl"] #nav-sidebar .material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+[dir="rtl"] #nav-sidebar span.material-symbols-outlined:last-child {
+  transform: scaleX(-1);
+}

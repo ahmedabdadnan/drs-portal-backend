@@ -1,8 +1,8 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.departments.models import Department
 from apps.users.models import (
-    Department,
     DirectPermissionGrant,
     Permission,
     Role,
@@ -78,16 +78,24 @@ class PortalTokenObtainPairSerializer(serializers.Serializer):
         refresh["token_version"] = user.token_version
         role_assignments = list(
             user.role_assignments.filter(is_active=True).values(
-                "role__name", "scope", "company_id", "project_id"
+                "role__name", "scope", "company_id", "project_id", "department_id"
             )
         )
+        department_id = str(user.department_id) if user.department_id else None
+        department_name = user.department.name if user.department_id else None
         refresh["roles"] = role_assignments
+        refresh["department_id"] = department_id
+        refresh["department_name"] = department_name
         access = refresh.access_token
         access["token_version"] = user.token_version
         access["roles"] = role_assignments
+        access["department_id"] = department_id
+        access["department_name"] = department_name
         return {
             "refresh": str(refresh),
             "access": str(access),
             "token_version": user.token_version,
             "roles": role_assignments,
+            "department_id": department_id,
+            "department_name": department_name,
         }

@@ -4,7 +4,6 @@ from unfold.decorators import action, display
 
 from config.admin_utils import BaseProjectAdmin
 from apps.users.models import (
-    Department,
     DirectPermissionGrant,
     Permission,
     Role,
@@ -46,12 +45,6 @@ class UserProjectRoleAdmin(BaseProjectAdmin):
     list_select_related = ("user", "project", "role")
 
 
-@admin.register(Department)
-class DepartmentAdmin(BaseProjectAdmin):
-    list_display = ("name", "created_at")
-    search_fields = ("name",)
-
-
 @admin.register(Permission)
 class PermissionAdmin(BaseProjectAdmin):
     list_display = ("code", "module", "scope", "is_active")
@@ -67,13 +60,13 @@ class RolePermissionAdmin(BaseProjectAdmin):
 
 @admin.register(RoleAssignment)
 class RoleAssignmentAdmin(BaseProjectAdmin):
-    list_display = ("user", "role", "scope", "company", "project", "is_active")
-    list_filter = ("scope", "is_active", "company")
-    list_select_related = ("user", "role", "company", "project")
+    list_display = ("user", "role", "scope", "company", "project", "department", "is_active")
+    list_filter = ("scope", "is_active", "company", "department")
+    list_select_related = ("user", "role", "company", "project", "department")
 
 
 @admin.register(DirectPermissionGrant)
 class DirectPermissionGrantAdmin(BaseProjectAdmin):
-    list_display = ("user", "permission", "scope", "company", "project", "is_grant", "is_active")
-    list_filter = ("scope", "is_grant", "is_active", "company")
-    list_select_related = ("user", "permission", "company", "project")
+    list_display = ("user", "permission", "scope", "company", "project", "department", "is_grant", "is_active")
+    list_filter = ("scope", "is_grant", "is_active", "company", "department")
+    list_select_related = ("user", "permission", "company", "project", "department")

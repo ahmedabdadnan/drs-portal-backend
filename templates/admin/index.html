@@ -1,0 +1,146 @@
+{% extends "admin/base.html" %}
+{% load i18n unfold static %}
+
+{% block title %}
+    {% trans "Dashboard" %} | {{ site_title|default:_("AI Portal") }}
+{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    {% if LANGUAGE_BIDI %}
+        <link rel="stylesheet" href="{% static 'admin/rtl-dashboard.css' %}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<div class="flex items-center justify-end gap-2">
+    <form action="{% url 'set_language' %}" method="post" class="inline-flex">
+        {% csrf_token %}
+        <input name="next" type="hidden" value="{{ request.get_full_path }}">
+        <input name="language" type="hidden" value="en">
+        <button type="submit" class="rounded-xl border border-base-200 dark:border-base-800 px-3 py-1.5 text-sm {% if LANGUAGE_CODE == 'en' %}bg-primary-600 text-white{% else %}text-base-700 dark:text-base-200{% endif %}">
+            EN
+        </button>
+    </form>
+    <form action="{% url 'set_language' %}" method="post" class="inline-flex">
+        {% csrf_token %}
+        <input name="next" type="hidden" value="{{ request.get_full_path }}">
+        <input name="language" type="hidden" value="ar">
+        <button type="submit" class="rounded-xl border border-base-200 dark:border-base-800 px-3 py-1.5 text-sm {% if LANGUAGE_CODE == 'ar' %}bg-primary-600 text-white{% else %}text-base-700 dark:text-base-200{% endif %}">
+            AR
+        </button>
+    </form>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    {% if is_superuser %}
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Active Companies" %}</p>
+            <span class="material-symbols-outlined text-primary-500 leading-none" style="font-size: 64px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 48;">business</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold text-base-900 dark:text-base-100">{{ kpi_active_companies }}</p>
+    </div>
+    {% endif %}
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Total Documents" %}</p>
+            <span class="material-symbols-outlined text-primary-500 leading-none" style="font-size: 64px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 48;">description</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold text-base-900 dark:text-base-100">{{ kpi_total_documents }}</p>
+        <p class="text-sm text-base-500 mt-1">{{ kpi_total_versions }} {% trans "versions" %}</p>
+    </div>
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Pipeline Active" %}</p>
+            <span class="material-symbols-outlined text-primary-500 leading-none" style="font-size: 64px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 48;">manufacturing</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold text-base-900 dark:text-base-100">{{ kpi_ingestion_active }}</p>
+    </div>
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Verified (30d)" %}</p>
+            <span class="material-symbols-outlined text-primary-500 leading-none" style="font-size: 64px; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 48;">check_circle</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold text-primary-600 dark:text-primary-400">{{ kpi_verified_last_30 }}</p>
+    </div>
+</div>
+
+{% if kpi_ingestion_failed > 0 or kpi_dead_letters > 0 %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    {% if kpi_ingestion_failed > 0 %}
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Failed (retryable)" %}</p>
+            <span class="material-symbols-outlined" style="color: oklch(57.7% 0.245 27.325);">error</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold" style="color: oklch(57.7% 0.245 27.325);">{{ kpi_ingestion_failed }}</p>
+    </div>
+    {% endif %}
+    {% if kpi_dead_letters > 0 %}
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-white/90 dark:bg-base-900/80 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+            <p class="text-sm font-medium text-base-600 dark:text-base-300">{% trans "Dead Letters" %}</p>
+            <span class="material-symbols-outlined" style="color: oklch(70% 0.18 60);">report_problem</span>
+        </div>
+        <p class="mt-3 text-3xl font-bold" style="color: oklch(70% 0.18 60);">{{ kpi_dead_letters }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+    <div class="lg:col-span-2">
+        {% component "unfold/components/card.html" with title=_("Ingestion Volume — Last 30 Days") %}
+            <p class="text-xs text-base-500 mb-3">{% trans "Shows verified vs failed daily jobs with cumulative verified trend." %}</p>
+            {% component "unfold/components/chart/bar.html" with component_class="IngestionVolumeChart" %}{% endcomponent %}
+        {% endcomponent %}
+    </div>
+    <div>
+        {% component "unfold/components/card.html" with title=_("Active Jobs by Step") %}
+            <p class="text-xs text-base-500 mb-3">{% trans "If no active jobs exist, a neutral placeholder segment is displayed." %}</p>
+            {% component "unfold/components/chart/bar.html" with component_class="IngestionStateDistributionChart" %}{% endcomponent %}
+        {% endcomponent %}
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    {% component "unfold/components/card.html" with title=_("7-Day Rolling Failure Rate") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Computed from completed jobs only (verified + failed)." %}</p>
+        {% component "unfold/components/chart/line.html" with component_class="IngestionFailureRateChart" %}{% endcomponent %}
+    {% endcomponent %}
+    {% component "unfold/components/card.html" with title=_("Avg Step Duration (Last 30 Days)") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Average processing duration per ingestion step in seconds." %}</p>
+        {% component "unfold/components/chart/bar.html" with component_class="IngestionStepDurationChart" %}{% endcomponent %}
+    {% endcomponent %}
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    {% component "unfold/components/card.html" with title=_("Document Uploads — Last 30 Days") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Daily document version creation trend." %}</p>
+        {% component "unfold/components/chart/line.html" with component_class="DocumentUploadVolumeChart" %}{% endcomponent %}
+    {% endcomponent %}
+    {% component "unfold/components/card.html" with title=_("Documents by File Type") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Top MIME types by version count. Empty datasets show no bars." %}</p>
+        {% component "unfold/components/chart/bar.html" with component_class="DocumentsByMimeTypeChart" %}{% endcomponent %}
+    {% endcomponent %}
+</div>
+
+<div class="grid grid-cols-1 {% if is_superuser %}xl:grid-cols-2{% endif %} gap-4">
+    {% component "unfold/components/card.html" with title=_("Chunk Embedding Status by Project") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Stacked status breakdown for top projects by active chunk volume." %}</p>
+        {% component "unfold/components/chart/bar.html" with component_class="ChunkEmbeddingByProjectChart" %}{% endcomponent %}
+    {% endcomponent %}
+    {% if is_superuser %}
+    {% component "unfold/components/card.html" with title=_("Documents per Company") %}
+        <p class="text-xs text-base-500 mb-3">{% trans "Superuser-only tenant utilization snapshot." %}</p>
+        {% component "unfold/components/chart/bar.html" with component_class="DocumentsPerCompanyChart" %}{% endcomponent %}
+    {% endcomponent %}
+    {% endif %}
+</div>
+ </div>
+{% endblock %}

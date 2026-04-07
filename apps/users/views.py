@@ -4,9 +4,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.departments.models import Department
 from apps.users.api_permissions import HasCodePermission
 from apps.users.models import (
-    Department,
     DirectPermissionGrant,
     Permission,
     Role,
@@ -109,14 +109,14 @@ class RolePermissionViewSet(viewsets.ModelViewSet):
 
 
 class RoleAssignmentViewSet(viewsets.ModelViewSet):
-    queryset = RoleAssignment.objects.select_related("user", "role", "company", "project")
+    queryset = RoleAssignment.objects.select_related("user", "role", "company", "project", "department")
     serializer_class = RoleAssignmentSerializer
     permission_classes = [HasCodePermission]
     permission_code = "users.role.assign"
 
 
 class DirectPermissionGrantViewSet(viewsets.ModelViewSet):
-    queryset = DirectPermissionGrant.objects.select_related("user", "permission", "company", "project")
+    queryset = DirectPermissionGrant.objects.select_related("user", "permission", "company", "project", "department")
     serializer_class = DirectPermissionGrantSerializer
     permission_classes = [HasCodePermission]
     permission_code = "users.permission.grant"

@@ -3,10 +3,11 @@ from django.db import transaction
 from apps.ingestion.enums import IngestionState
 from apps.ingestion.exceptions import IngestionDomainError, StepExecutionError
 from apps.ingestion.models import IngestionJob, IngestionPipelineConfig
+from apps.ingestion.services.strategies import register_default_strategies
 from apps.ingestion.services.steps import (
-    run_chunking,
-    run_embedding,
-    run_ocr,
+    run_chunk_documents,
+    run_embed_documents,
+    run_extract_documents,
     run_vector_push,
     scan_file,
     validate_file,
@@ -26,15 +27,16 @@ class IngestionService:
 
     @staticmethod
     def execute_pipeline(job_id):
+        register_default_strategies()
         job = IngestionJob.objects.select_related("document_version", "company", "project", "document").get(pk=job_id)
         config = IngestionPipelineConfig.get_or_create_default(job.company)
 
         steps = [
             (IngestionState.VALIDATING, validate_file),
             (IngestionState.SCANNING, scan_file),
-            (IngestionState.OCR, run_ocr),
-            (IngestionState.CHUNKING, run_chunking),
-            (IngestionState.EMBEDDING, run_embedding),
+            (IngestionState.OCR, run_extract_documents),
+            (IngestionState.CHUNKING, run_chunk_documents),
+            (IngestionState.EMBEDDING, run_embed_documents),
             (IngestionState.VECTOR_PUSH, run_vector_push),
         ]
         for state, handler in steps:

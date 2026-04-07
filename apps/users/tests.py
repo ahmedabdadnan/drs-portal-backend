@@ -3,6 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.companies.models import Company
+from apps.departments.models import Department
 from apps.projects.models import Project
 from apps.users.models import (
     DirectPermissionGrant,
@@ -33,6 +34,7 @@ class AuthApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
+        self.assertIn("department_id", response.data)
 
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
         me_response = self.client.get(reverse("api-me"))
@@ -69,6 +71,9 @@ class PermissionServiceTests(APITestCase):
         self.role = Role.objects.create(name="Manager", level=1, permissions={})
         self.permission = Permission.objects.create(code="projects.manage", module="projects")
         RolePermission.objects.create(role=self.role, permission=self.permission)
+        self.department = Department.objects.create(name="Legal")
+        self.user.department = self.department
+        self.user.save(update_fields=["department"])
 
     def test_role_assignment_grants_permission(self):
         RoleAssignment.objects.create(
@@ -91,6 +96,18 @@ class PermissionServiceTests(APITestCase):
             is_grant=False,
         )
         self.assertFalse(PermissionService.has_perm(self.user, "projects.manage"))
+
+    def test_department_scope_grants_permission(self):
+        dep_perm = Permission.objects.create(code="documents.department.read", module="documents", scope=Permission.Scope.DEPARTMENT)
+        dep_role = Role.objects.create(name="DeptReader", level=1, permissions={})
+        RolePermission.objects.create(role=dep_role, permission=dep_perm)
+        RoleAssignment.objects.create(
+            user=self.user,
+            role=dep_role,
+            scope=RoleAssignment.Scope.DEPARTMENT,
+            department=self.department,
+        )
+        self.assertTrue(PermissionService.has_perm(self.user, "documents.department.read", department_id=self.department.id))
 
 
 class ApiDocsAndCoverageTests(APITestCase):
@@ -137,7 +154,7 @@ class ApiDocsAndCoverageTests(APITestCase):
 
     def test_all_api_groups_list_or_status(self):
         endpoints = [
-            "/api/v1/users/departments/",
+            "/api/v1/departments/departments/",
             "/api/v1/users/users/",
             "/api/v1/users/roles/",
             "/api/v1/users/user-project-roles/",

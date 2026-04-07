@@ -16,5 +16,11 @@ class HasCodePermission(BasePermission):
         code = getattr(view, "permission_code", self.permission_code)
         if not code:
             return bool(request.user and request.user.is_authenticated)
-        company_id, project_id = extract_context_ids(obj)
-        return PermissionService.has_perm(request.user, code, company_id=company_id, project_id=project_id)
+        company_id, project_id, department_id = extract_context_ids(obj)
+        return PermissionService.has_perm(
+            request.user,
+            code,
+            company_id=company_id,
+            project_id=project_id,
+            department_id=department_id,
+        )

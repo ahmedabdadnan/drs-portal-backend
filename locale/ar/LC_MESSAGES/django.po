@@ -1,0 +1,1022 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-07 14:09+0000\n"
+"PO-Revision-Date: 2026-04-07 14:20+0000\n"
+"Last-Translator: AI Portal Team <noreply@ai-portal.local>\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+#: apps/companies/models.py:18 apps/documents/models.py:24
+#: apps/ingestion/models.py:27 apps/projects/models.py:16
+#: apps/users/models.py:11 apps/users/models.py:42 apps/users/models.py:83
+#: apps/users/models.py:124 apps/users/models.py:171 apps/users/models.py:185
+#: apps/users/models.py:203 apps/users/models.py:228
+msgid "ID"
+msgstr ""
+
+#: apps/companies/models.py:24 apps/documents/models.py:31
+#: apps/ingestion/models.py:28 apps/projects/models.py:22
+#: apps/users/models.py:28 apps/users/models.py:110 apps/users/models.py:152
+#: apps/users/models.py:177 apps/users/models.py:188 apps/users/models.py:212
+#: apps/users/models.py:241
+msgid "Created At"
+msgstr ""
+
+#: apps/companies/models.py:25 apps/documents/models.py:35
+#: apps/ingestion/models.py:29 apps/projects/models.py:28
+#: apps/users/models.py:33 apps/users/models.py:115 apps/users/models.py:157
+#: apps/users/models.py:178 apps/users/models.py:213 apps/users/models.py:242
+msgid "Updated At"
+msgstr ""
+
+#: apps/companies/models.py:43 apps/companies/models.py:278
+#: apps/companies/models.py:560 apps/documents/models.py:106
+#: apps/documents/models.py:697 apps/projects/models.py:49
+#: apps/projects/models.py:210 apps/projects/models.py:341
+#: apps/users/admin.py:27
+msgid "Active"
+msgstr ""
+
+#: apps/companies/models.py:44 apps/companies/models.py:279
+#: apps/projects/models.py:50 apps/projects/models.py:342
+msgid "Suspended"
+msgstr ""
+
+#: apps/companies/models.py:45 apps/documents/models.py:107
+#: apps/documents/models.py:698 apps/projects/models.py:51
+msgid "Archived"
+msgstr ""
+
+#: apps/companies/models.py:48 config/settings.py:165
+msgid "Arabic"
+msgstr ""
+
+#: apps/companies/models.py:49 config/settings.py:163
+msgid "English"
+msgstr ""
+
+#: apps/companies/models.py:56
+msgid "Company Name"
+msgstr ""
+
+#: apps/companies/models.py:62
+msgid "Company Code"
+msgstr ""
+
+#: apps/companies/models.py:68 apps/companies/models.py:504
+#: apps/documents/models.py:56 apps/projects/models.py:73
+#: apps/users/models.py:23 apps/users/models.py:48 apps/users/models.py:95
+#: apps/users/models.py:176
+msgid "Description"
+msgstr ""
+
+#: apps/companies/models.py:74
+msgid "Legal Name"
+msgstr ""
+
+#: apps/companies/models.py:81
+msgid "Registration Number"
+msgstr ""
+
+#: apps/companies/models.py:88 apps/projects/models.py:78
+msgid "Website"
+msgstr ""
+
+#: apps/companies/models.py:98
+msgid "Company State"
+msgstr ""
+
+#: apps/companies/models.py:105
+msgid "Suspension Reason"
+msgstr ""
+
+#: apps/companies/models.py:111 apps/companies/models.py:326
+#: apps/projects/models.py:100 apps/projects/models.py:398
+msgid "Suspended At"
+msgstr ""
+
+#: apps/companies/models.py:117 apps/projects/models.py:105
+msgid "Archived At"
+msgstr ""
+
+#: apps/companies/models.py:127
+msgid "Default Language"
+msgstr ""
+
+#: apps/companies/models.py:134
+msgid "Supported Languages"
+msgstr ""
+
+#: apps/companies/models.py:140
+msgid "Timezone"
+msgstr ""
+
+#: apps/companies/models.py:146
+msgid "Date Format"
+msgstr ""
+
+#: apps/companies/models.py:156
+msgid "Data Retention Days"
+msgstr ""
+
+#: apps/companies/models.py:161
+msgid "Allow External Collaboration"
+msgstr ""
+
+#: apps/companies/models.py:166
+msgid "Max Upload Size (MB)"
+msgstr ""
+
+#: apps/companies/models.py:175
+msgid "Auth Policy Version"
+msgstr ""
+
+#: apps/companies/models.py:180
+msgid "Security Key ID"
+msgstr ""
+
+#: apps/companies/models.py:187
+msgid "Soft Deleted"
+msgstr ""
+
+#: apps/companies/models.py:196
+msgid "Primary Contact Name"
+msgstr ""
+
+#: apps/companies/models.py:201
+msgid "Primary Contact Email"
+msgstr ""
+
+#: apps/companies/models.py:205
+msgid "Billing Email"
+msgstr ""
+
+#: apps/companies/models.py:271
+msgid "Owner"
+msgstr ""
+
+#: apps/companies/models.py:272
+msgid "Admin"
+msgstr ""
+
+#: apps/companies/models.py:273
+msgid "Manager"
+msgstr ""
+
+#: apps/companies/models.py:274
+msgid "Member"
+msgstr ""
+
+#: apps/companies/models.py:275 apps/projects/models.py:337
+msgid "Viewer"
+msgstr ""
+
+#: apps/companies/models.py:280 apps/companies/models.py:562
+#: apps/projects/models.py:211 apps/projects/models.py:343
+msgid "Revoked"
+msgstr ""
+
+#: apps/companies/models.py:296
+msgid "Role"
+msgstr ""
+
+#: apps/companies/models.py:306 apps/documents/models.py:153
+#: apps/documents/models.py:884
+msgid "State"
+msgstr ""
+
+#: apps/companies/models.py:318
+msgid "Suspended By"
+msgstr ""
+
+#: apps/companies/models.py:321 apps/projects/models.py:393
+msgid "Suspend Reason"
+msgstr ""
+
+#: apps/companies/models.py:336 apps/projects/models.py:269
+msgid "Revoked By"
+msgstr ""
+
+#: apps/companies/models.py:339 apps/projects/models.py:272
+#: apps/projects/models.py:388
+msgid "Revoked At"
+msgstr ""
+
+#: apps/companies/models.py:344 apps/projects/models.py:277
+#: apps/projects/models.py:383
+msgid "Revoke Reason"
+msgstr ""
+
+#: apps/companies/models.py:349 apps/projects/models.py:403
+msgid "Joined At"
+msgstr ""
+
+#: apps/companies/models.py:353
+msgid "Last Access At"
+msgstr ""
+
+#: apps/companies/models.py:473
+msgid "Iso"
+msgstr ""
+
+#: apps/companies/models.py:474
+msgid "Partner"
+msgstr ""
+
+#: apps/companies/models.py:475
+msgid "Gov"
+msgstr ""
+
+#: apps/companies/models.py:476
+msgid "Other"
+msgstr ""
+
+#: apps/companies/models.py:479 apps/companies/models.py:577
+msgid "Certification Type"
+msgstr ""
+
+#: apps/companies/models.py:484 apps/users/models.py:172
+msgid "Code"
+msgstr ""
+
+#: apps/companies/models.py:491
+msgid "Category"
+msgstr ""
+
+#: apps/companies/models.py:498 apps/documents/models.py:61
+#: apps/users/models.py:175
+msgid "Is Active"
+msgstr ""
+
+#: apps/companies/models.py:558
+msgid "New"
+msgstr ""
+
+#: apps/companies/models.py:559
+msgid "Pending Verification"
+msgstr ""
+
+#: apps/companies/models.py:561
+msgid "Expired"
+msgstr ""
+
+#: apps/companies/models.py:563
+msgid "Superseded"
+msgstr ""
+
+#: apps/companies/models.py:570 apps/documents/models.py:716
+#: apps/projects/models.py:64 apps/users/models.py:168 apps/users/models.py:200
+#: apps/users/models.py:225
+msgid "Company"
+msgstr ""
+
+#: apps/companies/models.py:581
+msgid "Certificate Name"
+msgstr ""
+
+#: apps/companies/models.py:588
+msgid "Certification Status"
+msgstr ""
+
+#: apps/companies/models.py:596
+msgid "Issued By"
+msgstr ""
+
+#: apps/companies/models.py:603
+msgid "Issue Date"
+msgstr ""
+
+#: apps/companies/models.py:609
+msgid "Expiry Date"
+msgstr ""
+
+#: apps/companies/models.py:615
+msgid "Certificate File"
+msgstr ""
+
+#: apps/companies/models.py:621
+msgid "Verified At"
+msgstr ""
+
+#: apps/companies/models.py:629
+msgid "Verified By"
+msgstr ""
+
+#: apps/documents/models.py:51
+msgid "Category Name"
+msgstr ""
+
+#: apps/documents/models.py:80
+msgid "Tag"
+msgstr ""
+
+#: apps/documents/models.py:105
+msgid "Draft"
+msgstr ""
+
+#: apps/documents/models.py:108
+msgid "Deprecated"
+msgstr ""
+
+#: apps/documents/models.py:128
+msgid "Document Title"
+msgstr ""
+
+#: apps/documents/models.py:300 apps/documents/models.py:702
+#: core/components/document_charts.py:146
+msgid "Pending"
+msgstr ""
+
+#: apps/documents/models.py:301 apps/documents/models.py:703
+#: core/components/document_charts.py:147
+msgid "Processing"
+msgstr ""
+
+#: apps/documents/models.py:302 apps/documents/models.py:704
+#: apps/ingestion/enums.py:21 core/components/document_charts.py:145
+msgid "Completed"
+msgstr ""
+
+#: apps/documents/models.py:303 apps/documents/models.py:705
+#: apps/ingestion/enums.py:14 apps/ingestion/enums.py:22
+#: core/components/document_charts.py:148
+#: core/components/ingestion_charts.py:57
+msgid "Failed"
+msgstr ""
+
+#: apps/documents/models.py:304 apps/documents/models.py:706
+msgid "Not Required"
+msgstr ""
+
+#: apps/documents/models.py:305 apps/documents/models.py:707
+#: apps/ingestion/enums.py:25
+msgid "Skipped"
+msgstr ""
+
+#: apps/documents/models.py:308
+msgid "Manual upload"
+msgstr ""
+
+#: apps/documents/models.py:309
+msgid "Email"
+msgstr ""
+
+#: apps/documents/models.py:310
+msgid "WhatsApp"
+msgstr ""
+
+#: apps/documents/models.py:311
+msgid "Odoo"
+msgstr ""
+
+#: apps/documents/models.py:312
+msgid "External"
+msgstr ""
+
+#: apps/documents/models.py:313
+msgid "Revert"
+msgstr ""
+
+#: apps/documents/models.py:338
+msgid "Version Number"
+msgstr ""
+
+#: apps/documents/models.py:345
+msgid "Original File Name"
+msgstr ""
+
+#: apps/documents/models.py:349
+msgid "Object Key"
+msgstr ""
+
+#: apps/documents/models.py:353
+msgid "File Size"
+msgstr ""
+
+#: apps/documents/models.py:356
+msgid "SHA256"
+msgstr ""
+
+#: apps/documents/models.py:360
+msgid "MIME Type"
+msgstr ""
+
+#: apps/documents/models.py:368
+msgid "Source Type"
+msgstr ""
+
+#: apps/documents/models.py:374
+msgid "Source Reference"
+msgstr ""
+
+#: apps/documents/models.py:383
+msgid "OCR Status"
+msgstr ""
+
+#: apps/documents/models.py:389
+msgid "Chunking Status"
+msgstr ""
+
+#: apps/documents/models.py:395 apps/documents/models.py:808
+msgid "Embedding Status"
+msgstr ""
+
+#: apps/documents/models.py:405
+msgid "OCR Started At"
+msgstr ""
+
+#: apps/documents/models.py:410
+msgid "OCR Failed At"
+msgstr ""
+
+#: apps/documents/models.py:415
+msgid "OCR Completed At"
+msgstr ""
+
+#: apps/documents/models.py:420
+msgid "Chunk Started At"
+msgstr ""
+
+#: apps/documents/models.py:425
+msgid "Chunk Failed At"
+msgstr ""
+
+#: apps/documents/models.py:430
+msgid "Chunk Completed At"
+msgstr ""
+
+#: apps/documents/models.py:435
+msgid "Embedding Started At"
+msgstr ""
+
+#: apps/documents/models.py:440
+msgid "Embedding Failed At"
+msgstr ""
+
+#: apps/documents/models.py:445
+msgid "Embedding Completed At"
+msgstr ""
+
+#: apps/documents/models.py:454
+msgid "OCR Error Code"
+msgstr ""
+
+#: apps/documents/models.py:460
+msgid "OCR Error Message"
+msgstr ""
+
+#: apps/documents/models.py:465
+msgid "Chunk Error Code"
+msgstr ""
+
+#: apps/documents/models.py:471
+msgid "Chunk Error Message"
+msgstr ""
+
+#: apps/documents/models.py:476 apps/documents/models.py:857
+msgid "Embedding Error Code"
+msgstr ""
+
+#: apps/documents/models.py:482 apps/documents/models.py:863
+msgid "Embedding Error Message"
+msgstr ""
+
+#: apps/documents/models.py:491 apps/documents/models.py:760
+msgid "Language"
+msgstr ""
+
+#: apps/documents/models.py:496
+msgid "Extracted Text"
+msgstr ""
+
+#: apps/documents/models.py:513
+msgid "Uploaded At"
+msgstr ""
+
+#: apps/documents/models.py:699
+msgid "Deleted"
+msgstr ""
+
+#: apps/documents/models.py:725 apps/users/models.py:169
+#: apps/users/models.py:201 apps/users/models.py:226
+msgid "Project"
+msgstr ""
+
+#: apps/documents/models.py:734
+msgid "Document"
+msgstr ""
+
+#: apps/documents/models.py:743
+msgid "Document Version"
+msgstr ""
+
+#: apps/documents/models.py:746
+msgid "Chunk Index"
+msgstr ""
+
+#: apps/documents/models.py:749
+msgid "Is Current"
+msgstr ""
+
+#: apps/documents/models.py:757
+msgid "Text"
+msgstr ""
+
+#: apps/documents/models.py:764
+msgid "Text Hash"
+msgstr ""
+
+#: apps/documents/models.py:768
+msgid "Token Count"
+msgstr ""
+
+#: apps/documents/models.py:773
+msgid "Character Start"
+msgstr ""
+
+#: apps/documents/models.py:778
+msgid "Character End"
+msgstr ""
+
+#: apps/documents/models.py:783
+msgid "Page Start"
+msgstr ""
+
+#: apps/documents/models.py:788
+msgid "Page End"
+msgstr ""
+
+#: apps/documents/models.py:793
+msgid "Section Path"
+msgstr ""
+
+#: apps/documents/models.py:799
+msgid "Source Locator"
+msgstr ""
+
+#: apps/documents/models.py:814
+msgid "Embedding Model"
+msgstr ""
+
+#: apps/documents/models.py:820
+msgid "Embedding Dimension"
+msgstr ""
+
+#: apps/documents/models.py:825
+msgid "Vector Store"
+msgstr ""
+
+#: apps/documents/models.py:831
+msgid "Vector Index"
+msgstr ""
+
+#: apps/documents/models.py:837
+msgid "Vector ID"
+msgstr ""
+
+#: apps/documents/models.py:843
+msgid "Last Indexed At"
+msgstr ""
+
+#: apps/documents/models.py:848
+msgid "Index Attempts"
+msgstr ""
+
+#: apps/documents/models.py:852
+msgid "Next Retry At"
+msgstr ""
+
+#: apps/documents/models.py:890
+msgid "Deleted At"
+msgstr ""
+
+#: apps/ingestion/enums.py:6
+msgid "Created"
+msgstr ""
+
+#: apps/ingestion/enums.py:7 core/components/ingestion_charts.py:221
+msgid "Validating"
+msgstr ""
+
+#: apps/ingestion/enums.py:8 core/components/ingestion_charts.py:222
+msgid "Scanning"
+msgstr ""
+
+#: apps/ingestion/enums.py:9 core/components/ingestion_charts.py:223
+msgid "OCR"
+msgstr ""
+
+#: apps/ingestion/enums.py:10 core/components/ingestion_charts.py:224
+msgid "Chunking"
+msgstr ""
+
+#: apps/ingestion/enums.py:11 core/components/ingestion_charts.py:225
+msgid "Embedding"
+msgstr ""
+
+#: apps/ingestion/enums.py:12 core/components/ingestion_charts.py:226
+msgid "Vector Push"
+msgstr ""
+
+#: apps/ingestion/enums.py:13 core/components/ingestion_charts.py:56
+#: core/components/ingestion_charts.py:227
+msgid "Verified"
+msgstr ""
+
+#: apps/ingestion/enums.py:15 apps/ingestion/enums.py:23
+msgid "Retrying"
+msgstr ""
+
+#: apps/ingestion/enums.py:16 apps/ingestion/enums.py:24
+msgid "Cancelled"
+msgstr ""
+
+#: apps/ingestion/enums.py:20
+msgid "Started"
+msgstr ""
+
+#: apps/projects/models.py:56 apps/users/models.py:90
+msgid "Name"
+msgstr ""
+
+#: apps/projects/models.py:67
+msgid "Project Code"
+msgstr ""
+
+#: apps/projects/models.py:87
+msgid "Project State"
+msgstr ""
+
+#: apps/projects/models.py:94
+msgid "State Reason"
+msgstr ""
+
+#: apps/projects/models.py:115
+msgid "Created By"
+msgstr ""
+
+#: apps/projects/models.py:205
+msgid "Read"
+msgstr ""
+
+#: apps/projects/models.py:206
+msgid "Contribute Documents"
+msgstr ""
+
+#: apps/projects/models.py:207
+msgid "Manage"
+msgstr ""
+
+#: apps/projects/models.py:219
+msgid "Project Of a Company"
+msgstr ""
+
+#: apps/projects/models.py:227
+msgid "Company to access"
+msgstr ""
+
+#: apps/projects/models.py:235
+msgid "Access Level"
+msgstr ""
+
+#: apps/projects/models.py:243
+msgid "Access State"
+msgstr ""
+
+#: apps/projects/models.py:255
+msgid "Granted By"
+msgstr ""
+
+#: apps/projects/models.py:258
+msgid "Granted At"
+msgstr ""
+
+#: apps/projects/models.py:335
+msgid "Project Admin"
+msgstr ""
+
+#: apps/projects/models.py:336
+msgid "Editor"
+msgstr ""
+
+#: apps/projects/models.py:338
+msgid "Auditor"
+msgstr ""
+
+#: apps/projects/models.py:354 apps/projects/models.py:362
+#: config/settings.py:304
+msgid "Project Memberships"
+msgstr ""
+
+#: apps/projects/models.py:365
+msgid "Role in Project"
+msgstr ""
+
+#: apps/projects/models.py:376
+msgid "Membership State"
+msgstr ""
+
+#: apps/users/admin.py:31
+msgid "Rotate token version"
+msgstr ""
+
+#: apps/users/admin.py:35
+msgid "Token version rotated."
+msgstr ""
+
+#: apps/users/models.py:18
+msgid "Department Name"
+msgstr ""
+
+#: apps/users/models.py:54
+msgid "Password Expire"
+msgstr ""
+
+#: apps/users/models.py:60
+msgid "Token Version"
+msgstr ""
+
+#: apps/users/models.py:72
+msgid "Position"
+msgstr ""
+
+#: apps/users/models.py:100
+msgid "Level"
+msgstr ""
+
+#: apps/users/models.py:105 config/settings.py:283
+msgid "Permissions"
+msgstr ""
+
+#: apps/users/models.py:147
+msgid "Assigned At"
+msgstr ""
+
+#: apps/users/models.py:167 apps/users/models.py:199 apps/users/models.py:224
+msgid "System"
+msgstr ""
+
+#: apps/users/models.py:173
+msgid "Module"
+msgstr ""
+
+#: apps/users/models.py:174 apps/users/models.py:206 apps/users/models.py:231
+msgid "Scope"
+msgstr ""
+
+#: config/settings.py:164
+msgid "French"
+msgstr ""
+
+#: config/settings.py:166
+msgid "German"
+msgstr ""
+
+#: config/settings.py:263 templates/admin/index.html:5
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#: config/settings.py:266
+msgid "Home"
+msgstr "الرئيسية"
+
+#: config/settings.py:269
+msgid "Identity & Access"
+msgstr "الهوية والصلاحيات"
+
+#: config/settings.py:273
+msgid "Users"
+msgstr "المستخدمون"
+
+#: config/settings.py:274
+msgid "Departments"
+msgstr "الأقسام"
+
+#: config/settings.py:278
+msgid "RBAC"
+msgstr "التحكم المعتمد على الأدوار"
+
+#: config/settings.py:282
+msgid "Roles"
+msgstr "الأدوار"
+
+#: config/settings.py:284
+msgid "Role Assignments"
+msgstr "تعيينات الأدوار"
+
+#: config/settings.py:288 config/settings.py:292 config/settings.py:348
+msgid "Companies"
+msgstr "الشركات"
+
+#: config/settings.py:293 config/settings.py:349
+msgid "Memberships"
+msgstr "العضويات"
+
+#: config/settings.py:294 config/settings.py:350
+msgid "Cert Types"
+msgstr "أنواع الشهادات"
+
+#: config/settings.py:295 config/settings.py:351
+msgid "Certifications"
+msgstr "الشهادات"
+
+#: config/settings.py:299 config/settings.py:303 config/settings.py:357
+msgid "Projects"
+msgstr "المشاريع"
+
+#: config/settings.py:305 config/settings.py:359
+msgid "Company Access"
+msgstr "وصول الشركات"
+
+#: config/settings.py:309
+msgid "Document Management"
+msgstr "إدارة المستندات"
+
+#: config/settings.py:313 core/components/document_charts.py:40
+#: core/components/system_charts.py:32
+msgid "Documents"
+msgstr "المستندات"
+
+#: config/settings.py:314
+msgid "Versions"
+msgstr "الإصدارات"
+
+#: config/settings.py:315
+msgid "Chunks"
+msgstr "المقاطع"
+
+#: config/settings.py:316
+msgid "Categories"
+msgstr "التصنيفات"
+
+#: config/settings.py:317
+msgid "Tags"
+msgstr "الوسوم"
+
+#: config/settings.py:321
+msgid "Ingestion Pipeline"
+msgstr "مسار الإدخال والمعالجة"
+
+#: config/settings.py:326
+msgid "Ingestion Jobs"
+msgstr "مهام الإدخال"
+
+#: config/settings.py:333 templates/admin/index.html:69
+msgid "Dead Letters"
+msgstr "المهام المتعثرة نهائيًا"
+
+#: config/settings.py:339
+msgid "Pipeline Config"
+msgstr "إعدادات المسار"
+
+#: config/settings.py:358
+msgid "Members"
+msgstr "الأعضاء"
+
+#: core/components/document_charts.py:32 core/components/system_charts.py:24
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: core/components/document_charts.py:35 core/components/system_charts.py:27
+msgid "No data"
+msgstr "لا توجد بيانات"
+
+#: core/components/document_charts.py:81
+msgid "Uploads"
+msgstr "عمليات الرفع"
+
+#: core/components/document_charts.py:142
+msgid "No projects"
+msgstr "لا توجد مشاريع"
+
+#: core/components/ingestion_charts.py:59
+msgid "Cumulative Verified"
+msgstr "التحقق التراكمي"
+
+#: core/components/ingestion_charts.py:116
+msgid "No active jobs"
+msgstr "لا توجد مهام نشطة"
+
+#: core/components/ingestion_charts.py:175
+msgid "Failure Rate %"
+msgstr "معدل الفشل %"
+
+#: core/components/ingestion_charts.py:240
+msgid "Avg Duration (s)"
+msgstr "متوسط المدة (ث)"
+
+#: templates/admin/index.html:5
+msgid "AI Portal"
+msgstr "بوابة الذكاء الاصطناعي"
+
+#: templates/admin/index.html:25
+msgid "Active Companies"
+msgstr "الشركات النشطة"
+
+#: templates/admin/index.html:33
+msgid "Total Documents"
+msgstr "إجمالي المستندات"
+
+#: templates/admin/index.html:37
+msgid "versions"
+msgstr "إصدارات"
+
+#: templates/admin/index.html:41
+msgid "Pipeline Active"
+msgstr "المهام الجارية"
+
+#: templates/admin/index.html:48
+msgid "Verified (30d)"
+msgstr "تم التحقق (30 يومًا)"
+
+#: templates/admin/index.html:60
+msgid "Failed (retryable)"
+msgstr "فشل (قابل لإعادة المحاولة)"
+
+#: templates/admin/index.html:80
+msgid "Ingestion Volume — Last 30 Days"
+msgstr "حجم الإدخال — آخر 30 يومًا"
+
+#: templates/admin/index.html:81
+msgid "Shows verified vs failed daily jobs with cumulative verified trend."
+msgstr "يعرض المهام المتحقق منها مقابل الفاشلة يوميًا مع اتجاه تراكمي للمهام المتحقق منها."
+
+#: templates/admin/index.html:86
+msgid "Active Jobs by Step"
+msgstr "المهام النشطة حسب المرحلة"
+
+#: templates/admin/index.html:87
+msgid "If no active jobs exist, a neutral placeholder segment is displayed."
+msgstr "عند عدم وجود مهام نشطة، يتم عرض مؤشر محايد بديل."
+
+#: templates/admin/index.html:94
+msgid "7-Day Rolling Failure Rate"
+msgstr "معدل الفشل المتحرك خلال 7 أيام"
+
+#: templates/admin/index.html:95
+msgid "Computed from completed jobs only (verified + failed)."
+msgstr "يتم احتسابه من المهام المكتملة فقط (تم التحقق + فشل)."
+
+#: templates/admin/index.html:98
+msgid "Avg Step Duration (Last 30 Days)"
+msgstr "متوسط مدة المرحلة (آخر 30 يومًا)"
+
+#: templates/admin/index.html:99
+msgid "Average processing duration per ingestion step in seconds."
+msgstr "متوسط مدة المعالجة لكل مرحلة من مراحل الإدخال بالثواني."
+
+#: templates/admin/index.html:105
+msgid "Document Uploads — Last 30 Days"
+msgstr "رفع المستندات — آخر 30 يومًا"
+
+#: templates/admin/index.html:106
+msgid "Daily document version creation trend."
+msgstr "اتجاه إنشاء إصدارات المستندات يوميًا."
+
+#: templates/admin/index.html:109
+msgid "Documents by File Type"
+msgstr "المستندات حسب نوع الملف"
+
+#: templates/admin/index.html:110
+msgid "Top MIME types by version count. Empty datasets show no bars."
+msgstr "أكثر أنواع MIME حسب عدد الإصدارات. عند غياب البيانات لن تظهر أعمدة."
+
+#: templates/admin/index.html:116
+msgid "Chunk Embedding Status by Project"
+msgstr "حالة تضمين المقاطع حسب المشروع"
+
+#: templates/admin/index.html:117
+msgid "Stacked status breakdown for top projects by active chunk volume."
+msgstr "تفصيل تراكمي للحالات في أبرز المشاريع وفق حجم المقاطع النشطة."
+
+#: templates/admin/index.html:121
+msgid "Documents per Company"
+msgstr "المستندات لكل شركة"
+
+#: templates/admin/index.html:122
+msgid "Superuser-only tenant utilization snapshot."
+msgstr "لقطة لاستخدام الجهات متاحة لمستخدم النظام الأعلى فقط."
+
+msgid "Search apps and models..."
+msgstr "ابحث في التطبيقات والنماذج..."
+
+msgid "Search apps and models…"
+msgstr "ابحث في التطبيقات والنماذج..."
+
+msgid "AI Portal — Authority System"
+msgstr "بوابة الذكاء الاصطناعي — منظومة الحوكمة"
+
+msgid "Document Intelligence & Governance"
+msgstr "ذكاء المستندات والحوكمة"

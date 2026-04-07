@@ -2,7 +2,6 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from apps.users.views import (
-    DepartmentViewSet,
     DirectPermissionGrantViewSet,
     LoginView,
     LogoutAllView,
@@ -18,7 +17,6 @@ from apps.users.views import (
 )
 
 router = DefaultRouter()
-router.register("departments", DepartmentViewSet, basename="department")
 router.register("users", UserViewSet, basename="user")
 router.register("roles", RoleViewSet, basename="role")
 router.register("user-project-roles", UserProjectRoleViewSet, basename="user-project-role")

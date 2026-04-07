@@ -1,41 +1,11 @@
 import uuid
-from django.db import models
-from django.contrib.auth.models import AbstractUser
-from django.utils.translation import gettext_lazy as _
-from apps.projects.models import Project
+
 from django.conf import settings
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.utils.translation import gettext_lazy as _
 
-
-class Department(models.Model):
-    id = models.UUIDField(
-        _("ID"),
-        primary_key=True,
-        default= uuid.uuid4,
-        editable=False,
-        unique=True,
-    )
-    name = models.CharField(
-        _("Department Name"),
-        max_length=150,
-        blank=False,
-    )
-    description = models.TextField(
-        _("Description"),
-        max_length=255,
-        blank=True,
-    )
-    created_at = models.DateTimeField(
-        _("Created At"),
-        auto_now_add=True,
-        blank=False,
-    )
-    updated_at = models.DateTimeField(
-        _("Updated At"),
-        auto_now_add=True,
-        blank=False,
-    )
-    def __str__(self):
-        return self.name
+from apps.projects.models import Project
 
 class User(AbstractUser):
     id = models.UUIDField(
@@ -62,7 +32,7 @@ class User(AbstractUser):
         blank=True,
     )
     department = models.ForeignKey(
-        Department,
+        "departments.Department",
         on_delete=models.RESTRICT,
         related_name="user_department",
         null=True,
@@ -167,6 +137,7 @@ class Permission(models.Model):
         SYSTEM = "system", _("System")
         COMPANY = "company", _("Company")
         PROJECT = "project", _("Project")
+        DEPARTMENT = "department", _("Department")
 
     id = models.UUIDField(_("ID"), primary_key=True, default=uuid.uuid4, editable=False, unique=True)
     code = models.CharField(_("Code"), max_length=150, unique=True)
@@ -199,6 +170,7 @@ class RoleAssignment(models.Model):
         SYSTEM = "system", _("System")
         COMPANY = "company", _("Company")
         PROJECT = "project", _("Project")
+        DEPARTMENT = "department", _("Department")
 
     id = models.UUIDField(_("ID"), primary_key=True, default=uuid.uuid4, editable=False, unique=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="role_assignments")
@@ -208,6 +180,13 @@ class RoleAssignment(models.Model):
         "companies.Company", on_delete=models.CASCADE, null=True, blank=True, related_name="role_assignments"
     )
     project = models.ForeignKey(Project, on_delete=models.CASCADE, null=True, blank=True, related_name="role_assignments")
+    department = models.ForeignKey(
+        "departments.Department",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="role_assignments",
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(_("Created At"), auto_now_add=True)
     updated_at = models.DateTimeField(_("Updated At"), auto_now=True)
@@ -224,6 +203,7 @@ class DirectPermissionGrant(models.Model):
         SYSTEM = "system", _("System")
         COMPANY = "company", _("Company")
         PROJECT = "project", _("Project")
+        DEPARTMENT = "department", _("Department")
 
     id = models.UUIDField(_("ID"), primary_key=True, default=uuid.uuid4, editable=False, unique=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="direct_permission_grants")
@@ -234,6 +214,13 @@ class DirectPermissionGrant(models.Model):
     )
     project = models.ForeignKey(
         Project, on_delete=models.CASCADE, null=True, blank=True, related_name="direct_permission_grants"
+    )
+    department = models.ForeignKey(
+        "departments.Department",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="direct_permission_grants",
     )
     is_grant = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
