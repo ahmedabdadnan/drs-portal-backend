@@ -74,6 +74,11 @@ class Project(BaseEntity):
         blank=True,
         null=False,
     )
+    website_url = models.URLField(
+        _("Website"),
+        blank=True,
+        default="",
+    )
    
 
     # - Life Cycle & Security

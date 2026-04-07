@@ -359,7 +359,7 @@ class CompanyMembership(BaseEntity):
         unique_together = ("company", "user")
         indexes = [
             models.Index(fields=["company", "role"]),
-            models.Index(fields=["company", "is_active"]),
+            models.Index(fields=["company", "state"]),
         ]
 
     def __str__(self):

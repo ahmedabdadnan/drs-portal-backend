@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from datetime import timedelta
 import dj_database_url
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -54,6 +55,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "drf_spectacular",
 
     # - My Apps
     # -----------------------
@@ -207,6 +211,32 @@ CELERY_RESULT_BACKEND = "redis://redis:6379/0"
 
 AUTH_USER_MODEL = "users.User"
 
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.users.authentication.VersionedJWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": False,
+    "UPDATE_LAST_LOGIN": True,
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "AI Portal API",
+    "DESCRIPTION": "JWT and RBAC-protected API for AI Portal",
+    "VERSION": "1.0.0",
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+}
+
 UNFOLD = {
     "SITE_TITLE": "AI Portal",
     "SITE_HEADER": "AI Portal",
@@ -240,6 +270,56 @@ UNFOLD = {
                         "title": _("Company Access"),
                         "icon": "groups",
                         "link": reverse_lazy("admin:projects_projectcompanyaccess_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Manage Users & Access"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Users"), "icon": "person", "link": reverse_lazy("admin:users_user_changelist")},
+                    {"title": _("Roles"), "icon": "shield", "link": reverse_lazy("admin:users_role_changelist")},
+                    {
+                        "title": _("Permissions"),
+                        "icon": "verified_user",
+                        "link": reverse_lazy("admin:users_permission_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Manage Companies"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Companies"), "icon": "apartment", "link": reverse_lazy("admin:companies_company_changelist")},
+                    {
+                        "title": _("Company Memberships"),
+                        "icon": "group",
+                        "link": reverse_lazy("admin:companies_companymembership_changelist"),
+                    },
+                    {
+                        "title": _("Certifications"),
+                        "icon": "workspace_premium",
+                        "link": reverse_lazy("admin:companies_companycertification_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": _("Manage Documents"),
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {"title": _("Documents"), "icon": "description", "link": reverse_lazy("admin:documents_document_changelist")},
+                    {
+                        "title": _("Document Versions"),
+                        "icon": "history",
+                        "link": reverse_lazy("admin:documents_documentversion_changelist"),
+                    },
+                    {
+                        "title": _("Document Chunks"),
+                        "icon": "view_stream",
+                        "link": reverse_lazy("admin:documents_documentchunk_changelist"),
                     },
                 ],
             },

@@ -1,9 +1,12 @@
 import uuid
+import hashlib
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVectorField
 from django.db import models, transaction
+from django.db.models import F, Q
 from django.db.models import Max
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from apps.documents.utils import ProcessingError
@@ -114,6 +117,7 @@ class Document(BaseEntity):
         related_name="documents",
         editable=False,
         blank=True,
+        null=True,
     )
     project = models.ForeignKey(
         "projects.Project",
@@ -176,9 +180,10 @@ class Document(BaseEntity):
         ]
 
     def save(self, *args, **kwargs):
-        # Enforce denormalized company from project
-        if self.project_id and not self.company_id: # type: ignore
+        if self.project_id and not self.company_id:
             self.company = self.project.company
+            if self.company_id != self.project.company_id:
+                raise ValueError("company must be the same")
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
@@ -189,7 +194,7 @@ class Document(BaseEntity):
     # -----------------
 
     @transaction.atomic
-    def add_version(self, *, file_data: dict, uploaded_by=None):
+    def add_version(self, *, file_data: dict, uploaded_by=None, allow_duplicate_hash: bool = False):
         """Create a new immutable version and advance current_version.
 
         file_data keys expected:
@@ -205,7 +210,13 @@ class Document(BaseEntity):
         doc = Document.objects.select_for_update().get(pk=self.pk)
 
         # Duplicate detection: per project (DB-level constraint on DocumentVersion will also protect)
-        if DocumentVersion.objects.filter(project_id=doc.project_id, file_hash=file_data["file_hash"]).exists(): # type: ignore
+        if (
+            not allow_duplicate_hash
+            and DocumentVersion.objects.filter(
+                project_id=doc.project_id,
+                file_hash=file_data["file_hash"],
+            ).exists()
+        ):  # type: ignore
             raise ValueError("Duplicate document content detected for this project (file_hash already exists).")
 
         last_version = (
@@ -250,7 +261,11 @@ class Document(BaseEntity):
             "source_type": DocumentVersion.SourceType.REVERT,
             "source_ref": str(target.pk),
         }
-        return doc.add_version(file_data=file_data, uploaded_by=requested_by)
+        return doc.add_version(
+            file_data=file_data,
+            uploaded_by=requested_by,
+            allow_duplicate_hash=True,
+        )
 
     def archive(self):
         if self.state == Document.State.ARCHIVED:
@@ -505,11 +520,6 @@ class DocumentVersion(BaseEntity):
                 fields=["document", "version_number"],
                 name="uniq_version_per_document",
             ),
-            # You confirmed: duplicate detection per project
-            models.UniqueConstraint(
-                fields=["project", "file_hash"],
-                name="uniq_file_hash_per_project",
-            ),
         ]
         indexes = [
             models.Index(fields=["company"]),
@@ -528,10 +538,10 @@ class DocumentVersion(BaseEntity):
 
     def save(self, *args, **kwargs):
         # Enforce denormalized company/project from document
-        if self.document_id: # type: ignore
-            if not self.project_id: # type: ignore
+        if self.document_id:
+            if not self.project_id:
                 self.project = self.document.project
-            if not self.company_id: # type: ignore
+            if not self.company_id:
                 self.company = self.document.company
         super().save(*args, **kwargs)
 
@@ -541,31 +551,37 @@ class DocumentVersion(BaseEntity):
 
     @transaction.atomic
     def mark_ocr_processing(self):
-        if self.ocr_status == self.ProcessingStatus.SKIPPED \
-        or self.ocr_status == self.ProcessingStatus.NOT_REQUIRED:
-            raise ValueError("Document is skipped or ocr not required")
+        if self.ocr_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
+            raise ValueError("Document is skipped or chunk not required")
         self.ocr_status = self.ProcessingStatus.PROCESSING
         self.ocr_started_at = timezone.now()
         self.ocr_error_code = self.ocr_error_message = None
         self.save(
             update_fields=["ocr_status", "updated_at",
-                           "ocr_error_code", "ocr_error_message"]
+                           "ocr_error_code", "ocr_error_message",
+                           "ocr_started_at"]
         )
 
     @transaction.atomic
     def mark_ocr_completed(self):
-        if self.ocr_status == self.ProcessingStatus.SKIPPED \
-        or self.ocr_status == self.ProcessingStatus.NOT_REQUIRED:
-            raise ValueError("Document is skipped or ocr not required")
+        if self.ocr_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
+            raise ValueError("Document is skipped or chunk not required")
         self.ocr_status = self.ProcessingStatus.COMPLETED
         self.ocr_completed_at = timezone.now()
         self.ocr_error_code = self.ocr_error_message = None
         self.save(
             update_fields=["ocr_status", "updated_at",
-                           "ocr_error_code", "ocr_error_message"]
+                           "ocr_error_code", "ocr_error_message",
+                           "ocr_completed_at"]
         )
 
-    transaction.atomic
+    @transaction.atomic
     def mark_ocr_failed(self, error: ProcessingError):
         self.ocr_status = self.ProcessingStatus.FAILED
         self.ocr_error_code = error.code
@@ -579,27 +595,34 @@ class DocumentVersion(BaseEntity):
 
     @transaction.atomic
     def mark_chunk_processing(self):
-        if self.chunk_status == self.ProcessingStatus.SKIPPED \
-        or self.chunk_status == self.ProcessingStatus.NOT_REQUIRED:
+        if self.chunk_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
             raise ValueError("Document is skipped or chunk not required")
         self.chunk_status = self.ProcessingStatus.PROCESSING
+        self.chunk_started_at = timezone.now()
         self.chunk_error_code = self.chunk_error_message = None
         self.save(
             update_fields=["chunk_status", "updated_at",
-                           "chunk_error_code", "chunk_error_message"]
+                           "chunk_error_code", "chunk_error_message",
+                           "chunk_started_at"]
         )
 
     @transaction.atomic
     def mark_chunk_completed(self):
-        if self.chunk_status == self.ProcessingStatus.SKIPPED \
-        or self.chunk_status == self.ProcessingStatus.NOT_REQUIRED:
+        if self.chunk_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
             raise ValueError("Document is skipped or chunk not required")
         self.chunk_status = self.ProcessingStatus.COMPLETED
         self.chunk_error_code = self.chunk_error_message = None
         self.chunk_completed_at = timezone.now()
         self.save(
             update_fields=["chunk_status", "updated_at",
-                           "chunk_error_code", "chunk_error_message"]
+                           "chunk_error_code", "chunk_error_message",
+                           "chunk_completed_at"]
         )
 
     @transaction.atomic
@@ -616,27 +639,34 @@ class DocumentVersion(BaseEntity):
 
     @transaction.atomic
     def mark_embedding_processing(self):
-        if self.embedding_status == self.ProcessingStatus.SKIPPED \
-        or self.embedding_status == self.ProcessingStatus.NOT_REQUIRED:
-            raise ValueError("Document is skipped or embedding not required")
+        if self.embedding_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
+            raise ValueError("Document is skipped or chunk not required")
         self.embedding_status = self.ProcessingStatus.PROCESSING
+        self.embedding_started_at = timezone.now()
         self.embedding_error_code = self.embedding_error_message = None
         self.save(
             update_fields=["embedding_status", "updated_at",
-                          "embedding_error_code", "embedding_error_message"]
+                          "embedding_error_code", "embedding_error_message",
+                          "embedding_started_at"]
         )
 
     @transaction.atomic
     def mark_embedding_completed(self):
-        if self.embedding_status == self.ProcessingStatus.SKIPPED \
-        or self.embedding_status == self.ProcessingStatus.NOT_REQUIRED:
-            raise ValueError("Document is skipped or embedding not required")
+        if self.embedding_status in {
+            self.ProcessingStatus.SKIPPED,
+            self.ProcessingStatus.NOT_REQUIRED
+        }:
+            raise ValueError("Document is skipped or chunk not required")
         self.embedding_status = self.ProcessingStatus.COMPLETED
         self.embedding_completed_at = timezone.now()
         self.embedding_error_code = self.embedding_error_message = None
         self.save(
             update_fields=["embedding_status", "updated_at",
-                            "embedding_error_code", "embedding_error_message"]
+                            "embedding_error_code", "embedding_error_message",
+                            "embedding_completed_at"]
         )
 
     @transaction.atomic
@@ -657,6 +687,459 @@ class DocumentVersion(BaseEntity):
 # =========================================================
 
 class DocumentChunk(BaseEntity):
-    """Represents a single addressable retrieval unit derived from a DocumentVersion"""
+    """Represents a single addressable retrieval unit derived from a DocumentVersion."""
 
-    
+    # -----------------------
+    # Enums
+    # -----------------------
+
+    class ChunkState(models.TextChoices):
+        ACTIVE = "active", _("Active")
+        ARCHIVED = "archived", _("Archived")
+        DELETED = "deleted", _("Deleted")
+
+    class EmbeddingStatus(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        PROCESSING = "processing", _("Processing")
+        COMPLETED = "completed", _("Completed")
+        FAILED = "failed", _("Failed")
+        NOT_REQUIRED = "not_required", _("Not Required")
+        SKIPPED = "skipped", _("Skipped")
+
+    # - Identity
+    # -----------------------
+
+    company = models.ForeignKey(
+        "companies.Company",
+        on_delete=models.PROTECT,
+        related_name="document_chunks",
+        verbose_name=_("Company"),
+        editable=False,
+        blank=True,
+        null=True,
+    )
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.PROTECT,
+        related_name="document_chunks",
+        verbose_name=_("Project"),
+        editable=False,
+        blank=True,
+        null=True,
+    )
+    document = models.ForeignKey(
+        Document,
+        on_delete=models.PROTECT,
+        related_name="chunks",
+        verbose_name=_("Document"),
+        editable=False,
+        blank=True,
+        null=True,
+    )
+    document_version = models.ForeignKey(
+        DocumentVersion,
+        on_delete=models.CASCADE,
+        related_name="chunks",
+        verbose_name=_("Document Version"),
+    )
+    chunk_index = models.PositiveIntegerField(
+        _("Chunk Index"),
+    )
+    is_current = models.BooleanField(
+        _("Is Current"),
+        default=True,
+    )
+
+    # - Chunk content & structure
+    # ---------------------------
+
+    text = models.TextField(
+        _("Text"),
+    )
+    language = models.CharField(
+        _("Language"),
+        max_length=10,
+    )
+    text_hash = models.CharField(
+        _("Text Hash"),
+        max_length=64,
+    )
+    token_count = models.PositiveIntegerField(
+        _("Token Count"),
+        null=True,
+        blank=True,
+    )
+    char_start = models.IntegerField(
+        _("Character Start"),
+        null=True,
+        blank=True,
+    )
+    char_end = models.IntegerField(
+        _("Character End"),
+        blank=True,
+        null=True,
+    )
+    page_start = models.IntegerField(
+        _("Page Start"),
+        null=True,
+        blank=True,
+    )
+    page_end = models.IntegerField(
+        _("Page End"),
+        blank=True,
+        null=True,
+    )
+    section_path = models.CharField(
+        _("Section Path"),
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+    source_locator = models.JSONField(
+        _("Source Locator"),
+        null=True,
+        blank=True,
+    )
+
+    # - Embedding / vector sync
+    # ---------------------------
+
+    embedding_status = models.CharField(
+        _("Embedding Status"),
+        max_length=20,
+        choices=EmbeddingStatus.choices,
+        default=EmbeddingStatus.PENDING,
+    )
+    embedding_model = models.CharField(
+        _("Embedding Model"),
+        max_length=80,
+        null=True,
+        blank=True,
+    )
+    embedding_dim = models.PositiveIntegerField(
+        _("Embedding Dimension"),
+        null=True,
+        blank=True,
+    )
+    vector_store = models.CharField(
+        _("Vector Store"),
+        max_length=50,
+        null=True,
+        blank=True,
+    )
+    vector_index = models.CharField(
+        _("Vector Index"),
+        max_length=120,
+        null=True,
+        blank=True,
+    )
+    vector_id = models.CharField(
+        _("Vector ID"),
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    last_indexed_at = models.DateTimeField(
+        _("Last Indexed At"),
+        null=True,
+        blank=True,
+    )
+    index_attempts = models.PositiveIntegerField(
+        _("Index Attempts"),
+        default=0,
+    )
+    next_retry_at = models.DateTimeField(
+        _("Next Retry At"),
+        null=True,
+        blank=True,
+    )
+    embedding_error_code = models.CharField(
+        _("Embedding Error Code"),
+        max_length=80,
+        null=True,
+        blank=True,
+    )
+    embedding_error_message = models.TextField(
+        _("Embedding Error Message"),
+        null=True,
+        blank=True,
+    )
+
+    # - Search support
+    # -----------------
+
+    search_vector_ar = SearchVectorField(
+        null=True,
+        blank=True,
+    )
+    search_vector_en = SearchVectorField(
+        null=True,
+        blank=True,
+    )
+
+    # - Governance / lifecycle
+    # -------------------------
+
+    state = models.CharField(
+        _("State"),
+        max_length=20,
+        choices=ChunkState.choices,
+        default=ChunkState.ACTIVE,
+    )
+    deleted_at = models.DateTimeField(
+        _("Deleted At"),
+        null=True,
+        blank=True,
+    )
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="deleted_document_chunks",
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document_version", "chunk_index"],
+                name="uniq_chunk_index_per_version",
+            ),
+            models.UniqueConstraint(
+                fields=["vector_store", "vector_index", "vector_id"],
+                name="uniq_chunk_vector_identity",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(char_start__isnull=True)
+                    | Q(char_end__isnull=True)
+                    | Q(char_end__gte=F("char_start"))
+                ),
+                name="chk_chunk_char_range",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(page_start__isnull=True)
+                    | Q(page_end__isnull=True)
+                    | Q(page_end__gte=F("page_start"))
+                ),
+                name="chk_chunk_page_range",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["company"]),
+            models.Index(fields=["project"]),
+            models.Index(fields=["document"]),
+            models.Index(fields=["document_version"]),
+            models.Index(fields=["embedding_status"]),
+            models.Index(fields=["last_indexed_at"]),
+            models.Index(fields=["next_retry_at"]),
+            models.Index(fields=["text_hash"]),
+            GinIndex(fields=["search_vector_ar"], name="dc_search_ar_gin"),
+            GinIndex(fields=["search_vector_en"], name="dc_search_en_gin"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Chunk {self.chunk_index} of {self.document_version_id}"
+
+    @staticmethod
+    def normalize_text(text: str) -> str:
+        return " ".join((text or "").split())
+
+    @classmethod
+    def compute_text_hash(cls, text: str) -> str:
+        normalized = cls.normalize_text(text)
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+    def clean(self):
+        super().clean()
+        if not self.document_version_id:
+            return
+        dv = self.document_version
+        if self.company_id and self.company_id != dv.company_id:
+            raise ValidationError("Chunk company must match document_version.company")
+        if self.project_id and self.project_id != dv.project_id:
+            raise ValidationError("Chunk project must match document_version.project")
+        if self.document_id and self.document_id != dv.document_id:
+            raise ValidationError("Chunk document must match document_version.document")
+
+    def save(self, *args, **kwargs):
+        if self.document_version_id:
+            dv = self.document_version
+            if not self.company_id:
+                self.company = dv.company
+            if not self.project_id:
+                self.project = dv.project
+            if not self.document_id:
+                self.document = dv.document
+            if not self.language:
+                self.language = dv.language
+
+        if self.text:
+            self.text_hash = self.compute_text_hash(self.text)
+
+        self.clean()
+        super().save(*args, **kwargs)
+
+    # -----------------------
+    # Domain methods
+    # -----------------------
+
+    @classmethod
+    @transaction.atomic
+    def build_from_version(cls, document_version, chunk_payloads, actor=None):
+        locked_version = (
+            DocumentVersion.objects.select_for_update()
+            .select_related("document")
+            .get(pk=document_version.pk)
+        )
+
+        if locked_version.chunk_status not in {
+            DocumentVersion.ProcessingStatus.PENDING,
+            DocumentVersion.ProcessingStatus.PROCESSING,
+        }:
+            raise ValueError("Version chunk status must be pending or processing")
+
+        if locked_version.document.state in {
+            Document.State.ARCHIVED,
+            Document.State.DEPRECATED,
+        }:
+            raise ValueError("Cannot build chunks for archived/deprecated document")
+
+        cls.objects.filter(document_version=locked_version).delete()
+
+        chunks_to_create = []
+        for i, payload in enumerate(chunk_payloads):
+            text = payload.get("text")
+            if not text:
+                raise ValueError("Chunk payload text is required")
+            chunks_to_create.append(
+                cls(
+                    company=locked_version.company,
+                    project=locked_version.project,
+                    document=locked_version.document,
+                    document_version=locked_version,
+                    chunk_index=i,
+                    is_current=payload.get("is_current", True),
+                    text=text,
+                    language=payload.get("language", locked_version.language),
+                    text_hash=cls.compute_text_hash(text),
+                    token_count=payload.get("token_count"),
+                    char_start=payload.get("char_start"),
+                    char_end=payload.get("char_end"),
+                    page_start=payload.get("page_start"),
+                    page_end=payload.get("page_end"),
+                    section_path=payload.get("section_path"),
+                    source_locator=payload.get("source_locator"),
+                )
+            )
+
+        created = cls.objects.bulk_create(chunks_to_create)
+        locked_version.chunk_status = DocumentVersion.ProcessingStatus.COMPLETED
+        locked_version.chunk_completed_at = timezone.now()
+        locked_version.chunk_error_code = None
+        locked_version.chunk_error_message = None
+        locked_version.save(
+            update_fields=[
+                "chunk_status",
+                "chunk_completed_at",
+                "chunk_error_code",
+                "chunk_error_message",
+                "updated_at",
+            ]
+        )
+        return created
+
+    @transaction.atomic
+    def mark_embedding_processing(self, actor=None):
+        if self.embedding_status not in {
+            self.EmbeddingStatus.PENDING,
+            self.EmbeddingStatus.FAILED,
+            self.EmbeddingStatus.SKIPPED,
+        }:
+            raise ValueError("Embedding can only move to processing from pending/failed/skipped")
+        self.embedding_status = self.EmbeddingStatus.PROCESSING
+        self.embedding_error_code = None
+        self.embedding_error_message = None
+        self.index_attempts += 1
+        self.save(
+            update_fields=[
+                "embedding_status",
+                "embedding_error_code",
+                "embedding_error_message",
+                "index_attempts",
+                "updated_at",
+            ]
+        )
+
+    @transaction.atomic
+    def mark_embedding_completed(self, vector_id, model, dim, indexed_at=None, actor=None):
+        if self.embedding_status != self.EmbeddingStatus.PROCESSING:
+            raise ValueError("Embedding completion requires processing status")
+        self.embedding_status = self.EmbeddingStatus.COMPLETED
+        self.vector_id = vector_id
+        self.embedding_model = model
+        self.embedding_dim = dim
+        self.last_indexed_at = indexed_at or timezone.now()
+        self.embedding_error_code = None
+        self.embedding_error_message = None
+        self.next_retry_at = None
+        self.save(
+            update_fields=[
+                "embedding_status",
+                "vector_id",
+                "embedding_model",
+                "embedding_dim",
+                "last_indexed_at",
+                "embedding_error_code",
+                "embedding_error_message",
+                "next_retry_at",
+                "updated_at",
+            ]
+        )
+
+    @transaction.atomic
+    def mark_embedding_failed(self, error_code, error_message, retry_at=None, actor=None):
+        if self.embedding_status not in {
+            self.EmbeddingStatus.PROCESSING,
+            self.EmbeddingStatus.PENDING,
+        }:
+            raise ValueError("Embedding can fail only from processing or pending")
+        self.embedding_status = self.EmbeddingStatus.FAILED
+        self.embedding_error_code = error_code
+        self.embedding_error_message = error_message
+        self.next_retry_at = retry_at
+        self.save(
+            update_fields=[
+                "embedding_status",
+                "embedding_error_code",
+                "embedding_error_message",
+                "next_retry_at",
+                "updated_at",
+            ]
+        )
+
+    @transaction.atomic
+    def soft_delete(self, actor=None, reason=None):
+        if self.state != self.ChunkState.ACTIVE:
+            raise ValueError("Only active chunks can be deleted")
+        self.state = self.ChunkState.DELETED
+        self.deleted_at = timezone.now()
+        self.deleted_by = actor
+        self.is_current = False
+        self.save(
+            update_fields=["state", "deleted_at",
+                           "deleted_by", "is_current",
+                           "updated_at"]
+        )
+
+    @transaction.atomic
+    def archive(self, actor=None):
+        if self.state != self.ChunkState.ACTIVE:
+            raise ValueError("Only active chunks can be archived")
+        self.state = self.ChunkState.ARCHIVED
+        self.is_current = False
+        self.save(
+            update_fields=["state", "is_current",
+                                 "updated_at"]
+        )
