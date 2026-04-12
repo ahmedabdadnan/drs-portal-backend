@@ -89,6 +89,8 @@ class AgentDefinitionSerializer(serializers.ModelSerializer):
             "is_default",
             "priority",
             "state",
+            "availability",
+            "available_companies",
         ]
 
 

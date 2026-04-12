@@ -1,0 +1,44 @@
+{% load admin_list i18n theme %}
+<p class="paginator">
+{% if pagination_required %}
+{% for i in page_range %}
+    {% paginator_number cl i %}
+{% endfor %}
+{% endif %}
+{{ cl.result_count }}
+{% if cl.result_count == 1 %}
+    {% if cl.opts.model_name == "ingestionjob" %}
+        {% trans "Ingestion Job" %}
+    {% elif cl.opts.model_name == "ingestionpipelineconfig" %}
+        {% trans "Ingestion Pipeline Config" %}
+    {% elif cl.opts.model_name == "modelprovider" %}
+        {% trans "Model Provider" %}
+    {% elif cl.opts.model_name == "modelregistration" %}
+        {% trans "Model Registration" %}
+    {% elif cl.opts.model_name == "orchestratorconfig" %}
+        {% trans "Orchestrator Config" %}
+    {% elif cl.opts.model_name == "agentdefinition" %}
+        {% trans "Agent Definition" %}
+    {% else %}
+        {{ cl.opts.verbose_name|trans_value }}
+    {% endif %}
+{% else %}
+    {% if cl.opts.model_name == "ingestionjob" %}
+        {% trans "Ingestion Jobs" %}
+    {% elif cl.opts.model_name == "ingestionpipelineconfig" %}
+        {% trans "Ingestion Pipeline Configs" %}
+    {% elif cl.opts.model_name == "modelprovider" %}
+        {% trans "Model Providers" %}
+    {% elif cl.opts.model_name == "modelregistration" %}
+        {% trans "Model Registrations" %}
+    {% elif cl.opts.model_name == "orchestratorconfig" %}
+        {% trans "Orchestrator Configs" %}
+    {% elif cl.opts.model_name == "agentdefinition" %}
+        {% trans "Agent Definitions" %}
+    {% else %}
+        {{ cl.opts.verbose_name_plural|trans_value }}
+    {% endif %}
+{% endif %}
+{% if show_all_url %}<a href="{{ show_all_url }}" class="showall">{% translate 'Show all' %}</a>{% endif %}
+{% if cl.formset and cl.result_count %}<input type="submit" name="_save" class="default" value="{% translate 'Save' %}">{% endif %}
+</p>

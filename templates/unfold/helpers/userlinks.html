@@ -1,0 +1,34 @@
+{% load i18n static unfold %}
+
+{% get_current_language as LANGUAGE_CODE %}
+
+<div class="flex flex-row gap-4 items-center ml-auto">
+    <div class="inline-flex items-center rounded-default border border-base-200 dark:border-base-700 overflow-hidden">
+        <form action="{% url 'set_language' %}" method="post" class="inline-flex">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <input name="language" type="hidden" value="ar">
+            <button type="submit" class="px-2.5 py-1.5 text-xs font-semibold {% if LANGUAGE_CODE == 'ar' %}bg-primary-600 text-white{% else %}text-font-default-light dark:text-font-default-dark hover:bg-base-100 dark:hover:bg-base-800{% endif %}">
+                AR
+            </button>
+        </form>
+        <form action="{% url 'set_language' %}" method="post" class="inline-flex border-l border-base-200 dark:border-base-700">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+            <input name="language" type="hidden" value="en">
+            <button type="submit" class="px-2.5 py-1.5 text-xs font-semibold {% if LANGUAGE_CODE == 'en' %}bg-primary-600 text-white{% else %}text-font-default-light dark:text-font-default-dark hover:bg-base-100 dark:hover:bg-base-800{% endif %}">
+                EN
+            </button>
+        </form>
+    </div>
+
+    {% if environment %}
+        {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
+    {% endif %}
+
+    {% action_list %}
+
+    {% if nav_global_side %}
+        {{ nav_global_side }}
+    {% endif %}
+</div>

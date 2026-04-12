@@ -20,11 +20,13 @@ from apps.ingestion.api.serializers import (
 from apps.users.api_permissions import HasCodePermission
 
 
-def _current_company_id(request):
+def _allowed_company_ids(request):
     if request.user.is_superuser:
-        return request.query_params.get("company_id")
-    membership = CompanyMembership.objects.filter(user=request.user, state=CompanyMembership.State.ACTIVE).first()
-    return str(membership.company_id) if membership else None
+        company_id = request.query_params.get("company_id")
+        return [company_id] if company_id else None
+    return list(
+        CompanyMembership.objects.filter(user=request.user, state=CompanyMembership.State.ACTIVE).values_list("company_id", flat=True)
+    )
 
 
 class IngestionJobViewSet(viewsets.ReadOnlyModelViewSet):
@@ -34,9 +36,9 @@ class IngestionJobViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         qs = IngestionJob.objects.select_related("company", "project", "document", "document_version").prefetch_related("step_logs")
-        company_id = _current_company_id(self.request)
-        if company_id:
-            qs = qs.filter(company_id=company_id)
+        company_ids = _allowed_company_ids(self.request)
+        if company_ids:
+            qs = qs.filter(company_id__in=company_ids)
         elif not self.request.user.is_superuser:
             qs = qs.none()
         state = self.request.query_params.get("state")
@@ -78,10 +80,10 @@ class IngestionMetricsViewSet(viewsets.ViewSet):
     permission_code = "ingestion.metrics.view"
 
     def list(self, request):
-        company_id = _current_company_id(request)
+        company_ids = _allowed_company_ids(request)
         qs = IngestionJob.objects.all()
-        if company_id:
-            qs = qs.filter(company_id=company_id)
+        if company_ids:
+            qs = qs.filter(company_id__in=company_ids)
         elif not request.user.is_superuser:
             qs = qs.none()
 
@@ -106,10 +108,10 @@ class IngestionVectorStatusViewSet(viewsets.ViewSet):
     permission_code = "ingestion.vector.sync_status"
 
     def list(self, request):
-        company_id = _current_company_id(request)
+        company_ids = _allowed_company_ids(request)
         qs = IngestionJob.objects.all()
-        if company_id:
-            qs = qs.filter(company_id=company_id)
+        if company_ids:
+            qs = qs.filter(company_id__in=company_ids)
         elif not request.user.is_superuser:
             qs = qs.none()
         return Response(
@@ -127,10 +129,10 @@ class IngestionPipelineConfigViewSet(viewsets.ModelViewSet):
     permission_code = "ingestion.pipeline.configure"
 
     def get_queryset(self):
-        company_id = _current_company_id(self.request)
+        company_ids = _allowed_company_ids(self.request)
         qs = IngestionPipelineConfig.objects.select_related("company")
-        if company_id:
-            return qs.filter(company_id=company_id)
+        if company_ids:
+            return qs.filter(company_id__in=company_ids)
         if self.request.user.is_superuser:
             return qs
         return qs.none()
@@ -142,10 +144,10 @@ class DataSourceViewSet(viewsets.ModelViewSet):
     permission_code = "ingestion.source.manage"
 
     def get_queryset(self):
-        company_id = _current_company_id(self.request)
+        company_ids = _allowed_company_ids(self.request)
         qs = DataSource.objects.select_related("company")
-        if company_id:
-            return qs.filter(company_id=company_id)
+        if company_ids:
+            return qs.filter(company_id__in=company_ids)
         if self.request.user.is_superuser:
             return qs
         return qs.none()
@@ -159,8 +161,10 @@ class DataSourceViewSet(viewsets.ModelViewSet):
                 source.credentials_ref = vault.put(source.company, credentials, actor=self.request.user, metadata={"source_id": str(source.id)})
                 source.save(update_fields=["credentials_ref", "updated_at"])
             return
-        company_id = _current_company_id(self.request)
-        source = serializer.save(company_id=company_id)
+        company_ids = _allowed_company_ids(self.request) or []
+        if len(company_ids) != 1:
+            raise ValidationError({"detail": "Specify company explicitly for users with multiple active memberships."})
+        source = serializer.save(company_id=company_ids[0])
         if credentials:
             source.credentials_ref = vault.put(source.company, credentials, actor=self.request.user, metadata={"source_id": str(source.id)})
             source.save(update_fields=["credentials_ref", "updated_at"])
@@ -255,10 +259,10 @@ class SourceSyncJobViewSet(viewsets.ReadOnlyModelViewSet):
     permission_code = "ingestion.source.view"
 
     def get_queryset(self):
-        company_id = _current_company_id(self.request)
+        company_ids = _allowed_company_ids(self.request)
         qs = SourceSyncJob.objects.select_related("source", "source__company")
-        if company_id:
-            return qs.filter(source__company_id=company_id)
+        if company_ids:
+            return qs.filter(source__company_id__in=company_ids)
         if self.request.user.is_superuser:
             return qs
         return qs.none()
@@ -270,10 +274,10 @@ class SourceItemViewSet(viewsets.ReadOnlyModelViewSet):
     permission_code = "ingestion.source.view"
 
     def get_queryset(self):
-        company_id = _current_company_id(self.request)
+        company_ids = _allowed_company_ids(self.request)
         qs = SourceItem.objects.select_related("source", "company", "project", "category")
-        if company_id:
-            return qs.filter(company_id=company_id)
+        if company_ids:
+            return qs.filter(company_id__in=company_ids)
         if self.request.user.is_superuser:
             return qs
         return qs.none()

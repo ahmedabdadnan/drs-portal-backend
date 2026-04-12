@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from unfold.decorators import action, display
 
-from apps.ai_config.admin_utils import get_pending_sync_badge
+from apps.ai_config.enums import AgentAvailability
 from apps.ai_config.encryption import decrypt_value, encrypt_value
 from apps.ai_config.models import AgentDefinition, ModelProvider, ModelRegistration, OrchestratorConfig, OrchestratorRequestLog
 from apps.ai_config.services.sync import OrchestratorSyncService
@@ -36,6 +36,22 @@ class ModelProviderAdminForm(forms.ModelForm):
             obj.save()
             self.save_m2m()
         return obj
+
+
+class AgentDefinitionAdminForm(forms.ModelForm):
+    class Meta:
+        model = AgentDefinition
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        availability = cleaned_data.get("availability")
+        selected_companies = cleaned_data.get("available_companies")
+        if availability == AgentAvailability.SELECTED_COMPANIES and not selected_companies:
+            self.add_error("available_companies", _("Select at least one company."))
+        if availability == AgentAvailability.COMPANY_ONLY and selected_companies:
+            self.add_error("available_companies", _("Clear selected companies when availability is company only."))
+        return cleaned_data
 
 
 @admin.register(ModelProvider)
@@ -162,14 +178,27 @@ class OrchestratorConfigAdmin(CompanyScopedAdminMixin, BaseProjectAdmin):
 
 @admin.register(AgentDefinition)
 class AgentDefinitionAdmin(CompanyScopedAdminMixin, BaseProjectAdmin):
-    list_display = ["name", "slug", "company", "domain", "display_state", "display_sync_status", "chat_model", "prompt_version", "display_last_synced"]
+    form = AgentDefinitionAdminForm
+    list_display = ["name", "slug", "company", "domain", "availability", "display_state", "display_sync_status", "chat_model", "prompt_version", "display_last_synced"]
     list_filter = ["state", "sync_status", "domain", ("company", admin.RelatedOnlyFieldListFilter), ("chat_model__provider", admin.RelatedOnlyFieldListFilter)]
     search_fields = ["name", "slug", "domain"]
     list_select_related = ["company", "chat_model", "chat_model__provider", "embedding_model"]
+    filter_horizontal = ("available_companies",)
     ordering = ["company__name", "priority", "name"]
     readonly_fields = ["id", "prompt_version", "sync_status", "sync_error", "last_synced_at", "created_at", "updated_at", "created_by"]
     actions = ["bulk_sync_agents"]
     actions_detail = ["sync_agent_action", "disable_agent_action", "enable_agent_action", "set_default_action"]
+    fieldsets = (
+        (_("Identity"), {"fields": ("id", "company", "slug", "name", "name_ar", "description")}),
+        (_("Domain Scope"), {"fields": ("domain", "domain_keywords", "domain_description")}),
+        (_("Availability"), {"fields": ("availability", "available_companies")}),
+        (_("Prompt"), {"fields": ("system_prompt", "prompt_version")}),
+        (_("Model"), {"fields": ("chat_model", "embedding_model", "temperature", "max_tokens")}),
+        (_("Retrieval"), {"fields": ("vector_collection", "graph_query_template", "retrieval_top_k", "retrieval_score_threshold")}),
+        (_("Lifecycle"), {"fields": ("state", "is_default", "priority")}),
+        (_("Sync Status"), {"fields": ("sync_status", "last_synced_at", "sync_error")}),
+        (_("Audit"), {"fields": ("created_at", "updated_at", "created_by"), "classes": ["collapse"]}),
+    )
 
     @display(description=_("State"), label={"active": "success", "disabled": "warning", "archived": "info"})
     def display_state(self, obj):

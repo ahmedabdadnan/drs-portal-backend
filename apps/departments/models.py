@@ -13,6 +13,8 @@ class Department(models.Model):
 
     class Meta:
         db_table = "users_department"
+        verbose_name = _("Department")
+        verbose_name_plural = _("Departments")
 
     def __str__(self):
         return self.name

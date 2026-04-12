@@ -1,0 +1,53 @@
+name: RBAC Compliance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  rbac-compliance:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ai_system
+          POSTGRES_USER: ai_user
+          POSTGRES_PASSWORD: strong_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ai_user -d ai_system"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://ai_user:strong_password@127.0.0.1:5432/ai_system
+      DJANGO_SETTINGS_MODULE: config.settings
+      ORCHESTRATOR_INTERNAL_TOKEN: ci-internal-token
+      FIELD_ENCRYPTION_KEY: 6M3clE6YfIg7J3lCNfZ_OZxQ4GzQ6k2gXUhtX6FaVnY=
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run migrations
+        run: python manage.py migrate --noinput
+
+      - name: RBAC compliance sweep
+        run: python manage.py check_rbac_compliance
+
+      - name: Permission catalog strict check
+        run: python manage.py check_permission_catalog --strict-orphans
+

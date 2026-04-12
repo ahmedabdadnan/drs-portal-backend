@@ -1,7 +1,8 @@
+{% load theme %}
 {% spaceless %}
     {% for part in parts %}
         <{% if part.link %}a href="{{ part.link }}"{% else %}span{% endif %} class="align-middle inline-block leading-5 tracking-tight relative z-50 pointer-events-auto">
-        {{ part.title|capfirst }}
+        {{ part.title|trans_value|capfirst }}
         </{% if part.link %}a{% else %}span{% endif %} >
 
         {% if not forloop.last %}

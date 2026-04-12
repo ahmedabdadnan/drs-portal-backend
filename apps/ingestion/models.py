@@ -40,31 +40,55 @@ class IngestionJob(BaseEntity):
         EMAIL = "email", _("Email")
         ODOO = "odoo", _("Odoo")
 
-    company = models.ForeignKey("companies.Company", on_delete=models.PROTECT, related_name="ingestion_jobs", editable=False)
-    project = models.ForeignKey("projects.Project", on_delete=models.PROTECT, related_name="ingestion_jobs", null=True, blank=True)
-    document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name="ingestion_jobs", editable=False)
-    document_version = models.ForeignKey(DocumentVersion, on_delete=models.PROTECT, related_name="ingestion_jobs")
+    company = models.ForeignKey(
+        "companies.Company",
+        verbose_name=_("Company"),
+        on_delete=models.PROTECT,
+        related_name="ingestion_jobs",
+        editable=False,
+    )
+    project = models.ForeignKey(
+        "projects.Project",
+        verbose_name=_("Project"),
+        on_delete=models.PROTECT,
+        related_name="ingestion_jobs",
+        null=True,
+        blank=True,
+    )
+    document = models.ForeignKey(
+        Document,
+        verbose_name=_("Document"),
+        on_delete=models.PROTECT,
+        related_name="ingestion_jobs",
+        editable=False,
+    )
+    document_version = models.ForeignKey(
+        DocumentVersion,
+        verbose_name=_("Document Version"),
+        on_delete=models.PROTECT,
+        related_name="ingestion_jobs",
+    )
     triggered_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="triggered_ingestion_jobs"
     )
 
-    state = models.CharField(max_length=20, choices=IngestionState.choices, default=IngestionState.CREATED)
+    state = models.CharField(verbose_name=_("State"), max_length=20, choices=IngestionState.choices, default=IngestionState.CREATED)
     failed_step = models.CharField(max_length=20, null=True, blank=True)
     current_step_started_at = models.DateTimeField(null=True, blank=True)
 
-    progress_percent = models.PositiveSmallIntegerField(default=0)
+    progress_percent = models.PositiveSmallIntegerField(verbose_name=_("Progress Percent"), default=0)
     total_chunks = models.PositiveIntegerField(null=True, blank=True)
     embedded_chunks = models.PositiveIntegerField(default=0)
     pushed_chunks = models.PositiveIntegerField(default=0)
 
-    retry_count = models.PositiveSmallIntegerField(default=0)
+    retry_count = models.PositiveSmallIntegerField(verbose_name=_("Retry Count"), default=0)
     max_retries = models.PositiveSmallIntegerField(default=3)
     last_error_code = models.CharField(max_length=80, null=True, blank=True)
     last_error_message = models.TextField(null=True, blank=True)
     last_failed_at = models.DateTimeField(null=True, blank=True)
     next_retry_at = models.DateTimeField(null=True, blank=True)
-    is_dead_letter = models.BooleanField(default=False)
-    source_type = models.CharField(max_length=20, choices=SourceType.choices, default=SourceType.DOCUMENT)
+    is_dead_letter = models.BooleanField(verbose_name=_("Is Dead Letter"), default=False)
+    source_type = models.CharField(verbose_name=_("Source Type"), max_length=20, choices=SourceType.choices, default=SourceType.DOCUMENT)
     source_item = models.ForeignKey(
         "ingestion.SourceItem",
         on_delete=models.SET_NULL,
@@ -82,6 +106,8 @@ class IngestionJob(BaseEntity):
     objects = IngestionJobManager()
 
     class Meta:
+        verbose_name = _("Ingestion Job")
+        verbose_name_plural = _("Ingestion Jobs")
         constraints = [
             models.UniqueConstraint(fields=["idempotency_key"], name="uq_ingestion_idempotency"),
             models.UniqueConstraint(
@@ -383,22 +409,31 @@ class IngestionStepLog(BaseEntity):
 
 
 class IngestionPipelineConfig(BaseEntity):
-    company = models.OneToOneField("companies.Company", on_delete=models.CASCADE, related_name="ingestion_pipeline_config")
-    ocr_engine = models.CharField(max_length=50, default="tesseract")
+    company = models.OneToOneField(
+        "companies.Company",
+        verbose_name=_("Company"),
+        on_delete=models.CASCADE,
+        related_name="ingestion_pipeline_config",
+    )
+    ocr_engine = models.CharField(verbose_name=_("OCR Engine"), max_length=50, default="tesseract")
     ocr_languages = models.JSONField(default=list)
     max_file_size_mb = models.PositiveIntegerField(default=100)
     allowed_mime_types = models.JSONField(default=list)
-    chunk_strategy = models.CharField(max_length=30, default="recursive_text")
+    chunk_strategy = models.CharField(verbose_name=_("Chunk Strategy"), max_length=30, default="recursive_text")
     chunk_size_tokens = models.PositiveIntegerField(default=512)
     chunk_overlap_tokens = models.PositiveIntegerField(default=50)
-    embedding_model = models.CharField(max_length=80, default="text-embedding-3-small")
+    embedding_model = models.CharField(verbose_name=_("Embedding Model"), max_length=80, default="text-embedding-3-small")
     embedding_dimensions = models.PositiveIntegerField(default=1536)
     target_vector_store = models.CharField(max_length=50, default="azure_ai_search")
     target_vector_index = models.CharField(max_length=120, default="default-index")
-    max_retries = models.PositiveSmallIntegerField(default=3)
+    max_retries = models.PositiveSmallIntegerField(verbose_name=_("Max Retries"), default=3)
     retry_backoff_base_seconds = models.PositiveIntegerField(default=60)
     security_scan_enabled = models.BooleanField(default=True)
-    auto_ingest_on_upload = models.BooleanField(default=True)
+    auto_ingest_on_upload = models.BooleanField(verbose_name=_("Auto Ingest On Upload"), default=True)
+
+    class Meta:
+        verbose_name = _("Ingestion Pipeline Config")
+        verbose_name_plural = _("Ingestion Pipeline Configs")
 
     @classmethod
     def get_or_create_default(cls, company):
@@ -452,6 +487,8 @@ class DataSource(BaseEntity):
     last_synced_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Data Source")
+        verbose_name_plural = _("Data Sources")
         unique_together = ("company", "name", "source_type")
         indexes = [models.Index(fields=["company", "source_type", "status"])]
 
@@ -479,6 +516,8 @@ class SourceSyncJob(BaseEntity):
     completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Source Sync Job")
+        verbose_name_plural = _("Source Sync Jobs")
         indexes = [models.Index(fields=["source", "status", "started_at"])]
 
 
@@ -497,6 +536,8 @@ class SourceItem(BaseEntity):
     is_latest = models.BooleanField(default=True)
 
     class Meta:
+        verbose_name = _("Source Item")
+        verbose_name_plural = _("Source Items")
         unique_together = ("source", "external_id", "version_key")
         indexes = [models.Index(fields=["source", "external_id"]), models.Index(fields=["company", "project"])]
 
@@ -513,4 +554,6 @@ class SecretVaultEntry(BaseEntity):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Secret Vault Entry")
+        verbose_name_plural = _("Secret Vault Entries")
         indexes = [models.Index(fields=["company", "provider", "created_at"])]

@@ -206,6 +206,8 @@ class Company(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Company")
+        verbose_name_plural = _("Companies")
         indexes = [
             models.Index(fields=["state"]),
             models.Index(fields=["state", "updated_at"]),
@@ -284,11 +286,13 @@ class CompanyMembership(BaseEntity):
 
     company = models.ForeignKey(
         Company,
+        verbose_name=_("Company"),
         on_delete=models.PROTECT,
         related_name="memberships",
     )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
+        verbose_name=_("User"),
         on_delete=models.CASCADE,
         related_name="company_memberships",
     )
@@ -356,6 +360,8 @@ class CompanyMembership(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Company Membership")
+        verbose_name_plural = _("Company Memberships")
         unique_together = ("company", "user")
         indexes = [
             models.Index(fields=["company", "role"]),
@@ -506,6 +512,8 @@ class CertificationType(BaseEntity):
         default="",
     )
     class Meta:
+        verbose_name = _("Certification Type")
+        verbose_name_plural = _("Certification Types")
         unique_together = ("name", "code")
         indexes = [
             models.Index(fields=["code", "name"])
@@ -630,6 +638,8 @@ class CompanyCertification(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Company Certification")
+        verbose_name_plural = _("Company Certifications")
         indexes = [
             models.Index(fields=["company"]),
             models.Index(fields=["certification_type"]),

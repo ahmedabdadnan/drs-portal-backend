@@ -1,5 +1,6 @@
 import httpx
 from django.conf import settings
+from django.db.models import Q
 
 from apps.ai_config.enums import SyncStatus
 from apps.ai_config.models import AgentDefinition, ModelProvider, ModelRegistration, OrchestratorConfig
@@ -12,7 +13,13 @@ class OrchestratorSyncService:
         providers = ModelProvider.objects.filter(company=company, is_available=True)
         models = ModelRegistration.objects.filter(company=company, is_available=True)
         config = OrchestratorConfig.objects.get(company=company)
-        agents = AgentDefinition.objects.filter(company=company, state="active")
+        agents = AgentDefinition.objects.filter(
+            state="active",
+        ).filter(
+            Q(company=company)
+            | Q(availability="all_companies")
+            | Q(availability="selected_companies", available_companies=company)
+        ).distinct()
         return OrchestratorBundleSerializer(
             {
                 "company": company,

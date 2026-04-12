@@ -8,4 +8,12 @@ class AuditStatusView(APIView):
     permission_code = "audit.status.read"
 
     def get(self, request):
-        return Response({"status": "ok"})
+        # Platform-global health: same payload for every authorized caller (not tenant-filtered).
+        return Response(
+            {
+                "status": "ok",
+                "ok": True,
+                "component": "audit",
+                "scope": "platform",
+            }
+        )

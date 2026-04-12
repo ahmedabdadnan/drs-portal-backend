@@ -50,12 +50,32 @@ class RolePermissionSerializer(serializers.ModelSerializer):
 
 
 class RoleAssignmentSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        data = {}
+        if self.instance:
+            for field in ("user", "role", "scope", "company", "project", "department", "is_active"):
+                data[field] = getattr(self.instance, field)
+        data.update(attrs)
+        instance = RoleAssignment(**data)
+        instance.full_clean(exclude=["user", "role"])
+        return attrs
+
     class Meta:
         model = RoleAssignment
         fields = "__all__"
 
 
 class DirectPermissionGrantSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        data = {}
+        if self.instance:
+            for field in ("user", "permission", "scope", "company", "project", "department", "is_active", "is_grant", "reason"):
+                data[field] = getattr(self.instance, field)
+        data.update(attrs)
+        instance = DirectPermissionGrant(**data)
+        instance.full_clean(exclude=["user", "permission"])
+        return attrs
+
     class Meta:
         model = DirectPermissionGrant
         fields = "__all__"

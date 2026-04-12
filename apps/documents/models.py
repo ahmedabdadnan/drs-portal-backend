@@ -63,6 +63,8 @@ class Category(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Category")
+        verbose_name_plural = _("Categories")
         ordering = ["name"]
         indexes = [models.Index(fields=["name"]), models.Index(fields=["is_active"]) ]
 
@@ -83,6 +85,8 @@ class Tag(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Tag")
+        verbose_name_plural = _("Tags")
         ordering = ["name"]
         indexes = [models.Index(fields=["name"]) ]
 
@@ -115,6 +119,7 @@ class Document(BaseEntity):
         "companies.Company",
         on_delete=models.PROTECT,
         related_name="documents",
+        verbose_name=_("Company"),
         editable=False,
         blank=True,
         null=True,
@@ -123,6 +128,7 @@ class Document(BaseEntity):
         "projects.Project",
         on_delete=models.PROTECT,
         related_name="documents",
+        verbose_name=_("Project"),
     )
     title = models.CharField(
         _("Document Title"),
@@ -164,6 +170,8 @@ class Document(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Document")
+        verbose_name_plural = _("Documents")
         constraints = [
             # You confirmed: unique per project
             models.UniqueConstraint(
@@ -319,6 +327,7 @@ class DocumentVersion(BaseEntity):
         "companies.Company",
         on_delete=models.PROTECT,
         related_name="document_versions",
+        verbose_name=_("Company"),
         editable=False,
         blank=True,
     )
@@ -326,6 +335,7 @@ class DocumentVersion(BaseEntity):
         "projects.Project",
         on_delete=models.PROTECT,
         related_name="document_versions",
+        verbose_name=_("Project"),
         editable=False,
         blank=True,
     )
@@ -515,6 +525,8 @@ class DocumentVersion(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Document Version")
+        verbose_name_plural = _("Document Versions")
         constraints = [
             models.UniqueConstraint(
                 fields=["document", "version_number"],
@@ -900,6 +912,8 @@ class DocumentChunk(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Document Chunk")
+        verbose_name_plural = _("Document Chunks")
         constraints = [
             models.UniqueConstraint(
                 fields=["document_version", "chunk_index"],

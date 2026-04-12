@@ -1,4 +1,5 @@
 from django.urls import reverse
+from django.core.management import call_command
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -69,7 +70,7 @@ class PermissionServiceTests(APITestCase):
             created_by=self.user,
         )
         self.role = Role.objects.create(name="Manager", level=1, permissions={})
-        self.permission = Permission.objects.create(code="projects.manage", module="projects")
+        self.permission, _ = Permission.objects.get_or_create(code="projects.manage", defaults={"module": "projects"})
         RolePermission.objects.create(role=self.role, permission=self.permission)
         self.department = Department.objects.create(name="Legal")
         self.user.department = self.department
@@ -98,7 +99,10 @@ class PermissionServiceTests(APITestCase):
         self.assertFalse(PermissionService.has_perm(self.user, "projects.manage"))
 
     def test_department_scope_grants_permission(self):
-        dep_perm = Permission.objects.create(code="documents.department.read", module="documents", scope=Permission.Scope.DEPARTMENT)
+        dep_perm, _ = Permission.objects.get_or_create(
+            code="documents.department.read",
+            defaults={"module": "documents", "scope": Permission.Scope.DEPARTMENT},
+        )
         dep_role = Role.objects.create(name="DeptReader", level=1, permissions={})
         RolePermission.objects.create(role=dep_role, permission=dep_perm)
         RoleAssignment.objects.create(
@@ -141,7 +145,7 @@ class ApiDocsAndCoverageTests(APITestCase):
             "audit.status.read",
         ]
         for code in codes:
-            perm = Permission.objects.create(code=code, module=code.split(".")[0])
+            perm, _ = Permission.objects.get_or_create(code=code, defaults={"module": code.split(".")[0]})
             RolePermission.objects.create(role=role, permission=perm)
         RoleAssignment.objects.create(user=self.user, role=role, scope=RoleAssignment.Scope.SYSTEM)
         self.client.force_authenticate(self.user)
@@ -180,3 +184,77 @@ class ApiDocsAndCoverageTests(APITestCase):
         for endpoint in endpoints:
             response = self.client.get(endpoint)
             self.assertIn(response.status_code, [status.HTTP_200_OK, status.HTTP_204_NO_CONTENT], endpoint)
+
+
+class RBACHardeningTests(APITestCase):
+    def setUp(self):
+        self.admin_user = User.objects.create_user(
+            username="rbac_admin",
+            email="rbac_admin@example.com",
+            password="pass1234",
+        )
+        self.other_user = User.objects.create_user(
+            username="other_user",
+            email="other_user@example.com",
+            password="pass1234",
+        )
+        self.company_a = Company.objects.create(
+            name="Company A",
+            code="COMP-A",
+            primary_contact_name="Contact A",
+            primary_contact_email="a@company.test",
+            billing_email="billing-a@company.test",
+        )
+        self.company_b = Company.objects.create(
+            name="Company B",
+            code="COMP-B",
+            primary_contact_name="Contact B",
+            primary_contact_email="b@company.test",
+            billing_email="billing-b@company.test",
+        )
+        Company.objects.create(
+            name="Company C",
+            code="COMP-C",
+            primary_contact_name="Contact C",
+            primary_contact_email="c@company.test",
+            billing_email="billing-c@company.test",
+        )
+        from apps.companies.models import CompanyMembership
+        CompanyMembership.objects.create(company=self.company_a, user=self.admin_user)
+        CompanyMembership.objects.create(company=self.company_b, user=self.other_user)
+
+        role = Role.objects.create(name="Scoped API Admin", level=1, permissions={})
+        for code in ("users.manage", "companies.manage", "users.role.assign"):
+            perm, _ = Permission.objects.get_or_create(code=code, defaults={"module": code.split(".")[0]})
+            RolePermission.objects.get_or_create(role=role, permission=perm)
+        RoleAssignment.objects.create(user=self.admin_user, role=role, scope=RoleAssignment.Scope.SYSTEM)
+        self.client.force_authenticate(self.admin_user)
+
+    def test_users_api_is_company_scoped_for_non_superuser(self):
+        response = self.client.get("/api/v1/users/users/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        returned_ids = {item["id"] for item in response.data}
+        self.assertIn(str(self.admin_user.id), returned_ids)
+        self.assertNotIn(str(self.other_user.id), returned_ids)
+
+    def test_companies_api_is_membership_scoped_for_non_superuser(self):
+        response = self.client.get("/api/v1/companies/companies/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        codes = {item["code"] for item in response.data}
+        self.assertIn("COMP-A", codes)
+        self.assertNotIn("COMP-B", codes)
+
+    def test_role_assignment_scope_validation_rejects_inconsistent_context(self):
+        payload = {
+            "user": str(self.admin_user.id),
+            "role": str(Role.objects.create(name="Dept Role", level=1, permissions={}).id),
+            "scope": "system",
+            "company": str(self.company_a.id),
+            "is_active": True,
+        }
+        response = self.client.post("/api/v1/users/role-assignments/", payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("company", response.data)
+
+    def test_permission_catalog_check_command_passes_for_referenced_codes(self):
+        call_command("check_permission_catalog")

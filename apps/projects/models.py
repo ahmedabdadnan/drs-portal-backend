@@ -118,6 +118,8 @@ class Project(BaseEntity):
     # - Constraints & indexing
     # ------------------------
     class Meta:
+        verbose_name = _("Project")
+        verbose_name_plural = _("Projects")
         constraints = [
             models.UniqueConstraint(fields=["company", "name"],
                                     name="uq_project_company_name"),
@@ -280,6 +282,8 @@ class ProjectCompanyAccess(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Project Company Access")
+        verbose_name_plural = _("Project Company Accesses")
         constraints = [
             models.UniqueConstraint(fields=["project","company"],
                                     name="unique_project_per_company"),
@@ -351,7 +355,7 @@ class ProjectMembership(BaseEntity):
         related_name="memberships",
         blank=False,
         null=False,
-        verbose_name=_("Project Memberships")
+        verbose_name=_("Project")
     )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -359,7 +363,7 @@ class ProjectMembership(BaseEntity):
         related_name="project_memberships",
         blank=False,
         null=False,
-        verbose_name=_("Project Memberships")
+        verbose_name=_("User")
     )
     role = models.CharField(
         _("Role in Project"),
@@ -407,6 +411,8 @@ class ProjectMembership(BaseEntity):
     )
 
     class Meta:
+        verbose_name = _("Project Membership")
+        verbose_name_plural = _("Project Memberships")
         constraints = [
             models.UniqueConstraint(fields=["project", "user"],
                                     name="unique_user_project")

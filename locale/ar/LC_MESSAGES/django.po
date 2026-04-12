@@ -16,15 +16,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
 #: apps/companies/models.py:18 apps/documents/models.py:24
 #: apps/ingestion/models.py:27 apps/projects/models.py:16
 #: apps/users/models.py:11 apps/users/models.py:42 apps/users/models.py:83
 #: apps/users/models.py:124 apps/users/models.py:171 apps/users/models.py:185
 #: apps/users/models.py:203 apps/users/models.py:228
 msgid "ID"
-msgstr ""
+msgstr "المعرّف"
 
 #: apps/companies/models.py:24 apps/documents/models.py:31
 #: apps/ingestion/models.py:28 apps/projects/models.py:22
@@ -32,14 +32,14 @@ msgstr ""
 #: apps/users/models.py:177 apps/users/models.py:188 apps/users/models.py:212
 #: apps/users/models.py:241
 msgid "Created At"
-msgstr ""
+msgstr "تاريخ الإنشاء"
 
 #: apps/companies/models.py:25 apps/documents/models.py:35
 #: apps/ingestion/models.py:29 apps/projects/models.py:28
 #: apps/users/models.py:33 apps/users/models.py:115 apps/users/models.py:157
 #: apps/users/models.py:178 apps/users/models.py:213 apps/users/models.py:242
 msgid "Updated At"
-msgstr ""
+msgstr "تاريخ التحديث"
 
 #: apps/companies/models.py:43 apps/companies/models.py:278
 #: apps/companies/models.py:560 apps/documents/models.py:106
@@ -47,742 +47,910 @@ msgstr ""
 #: apps/projects/models.py:210 apps/projects/models.py:341
 #: apps/users/admin.py:27
 msgid "Active"
-msgstr ""
+msgstr "نشط"
 
 #: apps/companies/models.py:44 apps/companies/models.py:279
 #: apps/projects/models.py:50 apps/projects/models.py:342
 msgid "Suspended"
-msgstr ""
+msgstr "معلّق"
 
 #: apps/companies/models.py:45 apps/documents/models.py:107
 #: apps/documents/models.py:698 apps/projects/models.py:51
 msgid "Archived"
-msgstr ""
+msgstr "مؤرشف"
 
 #: apps/companies/models.py:48 config/settings.py:165
 msgid "Arabic"
-msgstr ""
+msgstr "العربية"
 
 #: apps/companies/models.py:49 config/settings.py:163
 msgid "English"
-msgstr ""
+msgstr "الإنجليزية"
 
 #: apps/companies/models.py:56
 msgid "Company Name"
-msgstr ""
+msgstr "اسم الشركة"
 
 #: apps/companies/models.py:62
 msgid "Company Code"
-msgstr ""
+msgstr "رمز الشركة"
 
 #: apps/companies/models.py:68 apps/companies/models.py:504
 #: apps/documents/models.py:56 apps/projects/models.py:73
 #: apps/users/models.py:23 apps/users/models.py:48 apps/users/models.py:95
 #: apps/users/models.py:176
 msgid "Description"
-msgstr ""
+msgstr "الوصف"
 
 #: apps/companies/models.py:74
 msgid "Legal Name"
-msgstr ""
+msgstr "الاسم القانوني"
 
 #: apps/companies/models.py:81
 msgid "Registration Number"
-msgstr ""
+msgstr "رقم التسجيل"
 
 #: apps/companies/models.py:88 apps/projects/models.py:78
 msgid "Website"
-msgstr ""
+msgstr "الموقع الإلكتروني"
 
 #: apps/companies/models.py:98
 msgid "Company State"
-msgstr ""
+msgstr "حالة الشركة"
 
 #: apps/companies/models.py:105
 msgid "Suspension Reason"
-msgstr ""
+msgstr "سبب التعليق"
 
 #: apps/companies/models.py:111 apps/companies/models.py:326
 #: apps/projects/models.py:100 apps/projects/models.py:398
 msgid "Suspended At"
-msgstr ""
+msgstr "تاريخ التعليق"
 
 #: apps/companies/models.py:117 apps/projects/models.py:105
 msgid "Archived At"
-msgstr ""
+msgstr "تاريخ الأرشفة"
 
 #: apps/companies/models.py:127
 msgid "Default Language"
-msgstr ""
+msgstr "اللغة الافتراضية"
 
 #: apps/companies/models.py:134
 msgid "Supported Languages"
-msgstr ""
+msgstr "اللغات المدعومة"
 
 #: apps/companies/models.py:140
 msgid "Timezone"
-msgstr ""
+msgstr "المنطقة الزمنية"
 
 #: apps/companies/models.py:146
 msgid "Date Format"
-msgstr ""
+msgstr "تنسيق التاريخ"
 
 #: apps/companies/models.py:156
 msgid "Data Retention Days"
-msgstr ""
+msgstr "أيام الاحتفاظ بالبيانات"
 
 #: apps/companies/models.py:161
 msgid "Allow External Collaboration"
-msgstr ""
+msgstr "السماح بالتعاون الخارجي"
 
 #: apps/companies/models.py:166
 msgid "Max Upload Size (MB)"
-msgstr ""
+msgstr "الحد الأقصى لحجم الرفع (MB)"
 
 #: apps/companies/models.py:175
 msgid "Auth Policy Version"
-msgstr ""
+msgstr "إصدار سياسة المصادقة"
 
 #: apps/companies/models.py:180
 msgid "Security Key ID"
-msgstr ""
+msgstr "معرّف مفتاح الأمان"
 
 #: apps/companies/models.py:187
 msgid "Soft Deleted"
-msgstr ""
+msgstr "محذوف منطقيًا"
 
 #: apps/companies/models.py:196
 msgid "Primary Contact Name"
-msgstr ""
+msgstr "اسم جهة الاتصال الأساسية"
 
 #: apps/companies/models.py:201
 msgid "Primary Contact Email"
-msgstr ""
+msgstr "البريد الإلكتروني لجهة الاتصال الأساسية"
 
 #: apps/companies/models.py:205
 msgid "Billing Email"
-msgstr ""
+msgstr "البريد الإلكتروني للفوترة"
 
 #: apps/companies/models.py:271
 msgid "Owner"
-msgstr ""
+msgstr "مالك"
 
 #: apps/companies/models.py:272
 msgid "Admin"
-msgstr ""
+msgstr "مسؤول"
 
 #: apps/companies/models.py:273
 msgid "Manager"
-msgstr ""
+msgstr "مدير"
 
 #: apps/companies/models.py:274
 msgid "Member"
-msgstr ""
+msgstr "عضو"
 
 #: apps/companies/models.py:275 apps/projects/models.py:337
 msgid "Viewer"
-msgstr ""
+msgstr "مشاهد"
 
 #: apps/companies/models.py:280 apps/companies/models.py:562
 #: apps/projects/models.py:211 apps/projects/models.py:343
 msgid "Revoked"
-msgstr ""
+msgstr "ملغى"
 
 #: apps/companies/models.py:296
 msgid "Role"
-msgstr ""
+msgstr "دور"
 
 #: apps/companies/models.py:306 apps/documents/models.py:153
 #: apps/documents/models.py:884
 msgid "State"
-msgstr ""
+msgstr "الحالة"
+
+msgid "state"
+msgstr "الحالة"
 
 #: apps/companies/models.py:318
 msgid "Suspended By"
-msgstr ""
+msgstr "عُلّق بواسطة"
 
 #: apps/companies/models.py:321 apps/projects/models.py:393
 msgid "Suspend Reason"
-msgstr ""
+msgstr "سبب التعليق"
 
 #: apps/companies/models.py:336 apps/projects/models.py:269
 msgid "Revoked By"
-msgstr ""
+msgstr "أُلغي بواسطة"
 
 #: apps/companies/models.py:339 apps/projects/models.py:272
 #: apps/projects/models.py:388
 msgid "Revoked At"
-msgstr ""
+msgstr "تاريخ الإلغاء"
 
 #: apps/companies/models.py:344 apps/projects/models.py:277
 #: apps/projects/models.py:383
 msgid "Revoke Reason"
-msgstr ""
+msgstr "سبب الإلغاء"
 
 #: apps/companies/models.py:349 apps/projects/models.py:403
 msgid "Joined At"
-msgstr ""
+msgstr "تاريخ الانضمام"
 
 #: apps/companies/models.py:353
 msgid "Last Access At"
-msgstr ""
+msgstr "آخر وصول في"
 
 #: apps/companies/models.py:473
 msgid "Iso"
-msgstr ""
+msgstr "ISO"
 
 #: apps/companies/models.py:474
 msgid "Partner"
-msgstr ""
+msgstr "شريك"
 
 #: apps/companies/models.py:475
 msgid "Gov"
-msgstr ""
+msgstr "حكومي"
 
 #: apps/companies/models.py:476
 msgid "Other"
-msgstr ""
+msgstr "أخرى"
 
 #: apps/companies/models.py:479 apps/companies/models.py:577
 msgid "Certification Type"
-msgstr ""
+msgstr "نوع الشهادة"
+
+msgid "Certification Types"
+msgstr "أنواع الشهادات"
+
+msgid "certification type"
+msgstr "نوع شهادة"
+
+msgid "certification types"
+msgstr "أنواع الشهادات"
 
 #: apps/companies/models.py:484 apps/users/models.py:172
 msgid "Code"
-msgstr ""
+msgstr "الرمز"
 
 #: apps/companies/models.py:491
 msgid "Category"
-msgstr ""
+msgstr "الفئة"
 
 #: apps/companies/models.py:498 apps/documents/models.py:61
 #: apps/users/models.py:175
 msgid "Is Active"
-msgstr ""
+msgstr "نشط"
 
 #: apps/companies/models.py:558
 msgid "New"
-msgstr ""
+msgstr "جديد"
 
 #: apps/companies/models.py:559
 msgid "Pending Verification"
-msgstr ""
+msgstr "بانتظار التحقق"
 
 #: apps/companies/models.py:561
 msgid "Expired"
-msgstr ""
+msgstr "منتهي"
 
 #: apps/companies/models.py:563
 msgid "Superseded"
-msgstr ""
+msgstr "مستبدل"
 
 #: apps/companies/models.py:570 apps/documents/models.py:716
-#: apps/projects/models.py:64 apps/users/models.py:168 apps/users/models.py:200
-#: apps/users/models.py:225
+#: apps/projects/models.py:64 apps/users/models.py:168
+#: apps/users/models.py:200 apps/users/models.py:225
 msgid "Company"
-msgstr ""
+msgstr "الشركة"
+
+msgid "company"
+msgstr "شركة"
+
+msgid "companies"
+msgstr "شركات"
 
 #: apps/companies/models.py:581
 msgid "Certificate Name"
-msgstr ""
+msgstr "اسم الشهادة"
 
 #: apps/companies/models.py:588
 msgid "Certification Status"
-msgstr ""
+msgstr "حالة الشهادة"
 
 #: apps/companies/models.py:596
 msgid "Issued By"
-msgstr ""
+msgstr "صادر من"
 
 #: apps/companies/models.py:603
 msgid "Issue Date"
-msgstr ""
+msgstr "تاريخ الإصدار"
 
 #: apps/companies/models.py:609
 msgid "Expiry Date"
-msgstr ""
+msgstr "تاريخ الانتهاء"
 
 #: apps/companies/models.py:615
 msgid "Certificate File"
-msgstr ""
+msgstr "ملف الشهادة"
 
 #: apps/companies/models.py:621
 msgid "Verified At"
-msgstr ""
+msgstr "تم التحقق في"
 
 #: apps/companies/models.py:629
 msgid "Verified By"
-msgstr ""
+msgstr "تم التحقق بواسطة"
 
 #: apps/documents/models.py:51
 msgid "Category Name"
-msgstr ""
+msgstr "اسم الفئة"
 
 #: apps/documents/models.py:80
 msgid "Tag"
-msgstr ""
+msgstr "وسم"
+
+msgid "tag"
+msgstr "وسم"
+
+msgid "tags"
+msgstr "وسوم"
 
 #: apps/documents/models.py:105
 msgid "Draft"
-msgstr ""
+msgstr "مسودة"
 
 #: apps/documents/models.py:108
 msgid "Deprecated"
-msgstr ""
+msgstr "مهمل"
 
 #: apps/documents/models.py:128
 msgid "Document Title"
-msgstr ""
+msgstr "عنوان المستند"
 
 #: apps/documents/models.py:300 apps/documents/models.py:702
 #: core/components/document_charts.py:146
 msgid "Pending"
-msgstr ""
+msgstr "قيد الانتظار"
 
 #: apps/documents/models.py:301 apps/documents/models.py:703
 #: core/components/document_charts.py:147
 msgid "Processing"
-msgstr ""
+msgstr "قيد المعالجة"
 
 #: apps/documents/models.py:302 apps/documents/models.py:704
 #: apps/ingestion/enums.py:21 core/components/document_charts.py:145
 msgid "Completed"
-msgstr ""
+msgstr "مكتمل"
 
 #: apps/documents/models.py:303 apps/documents/models.py:705
 #: apps/ingestion/enums.py:14 apps/ingestion/enums.py:22
 #: core/components/document_charts.py:148
 #: core/components/ingestion_charts.py:57
 msgid "Failed"
-msgstr ""
+msgstr "فشل"
 
 #: apps/documents/models.py:304 apps/documents/models.py:706
 msgid "Not Required"
-msgstr ""
+msgstr "غير مطلوب"
 
 #: apps/documents/models.py:305 apps/documents/models.py:707
 #: apps/ingestion/enums.py:25
 msgid "Skipped"
-msgstr ""
+msgstr "تم التخطي"
 
 #: apps/documents/models.py:308
 msgid "Manual upload"
-msgstr ""
+msgstr "رفع يدوي"
 
 #: apps/documents/models.py:309
 msgid "Email"
-msgstr ""
+msgstr "البريد الإلكتروني"
 
 #: apps/documents/models.py:310
 msgid "WhatsApp"
-msgstr ""
+msgstr "واتساب"
 
 #: apps/documents/models.py:311
 msgid "Odoo"
-msgstr ""
+msgstr "أودو"
 
 #: apps/documents/models.py:312
 msgid "External"
-msgstr ""
+msgstr "خارجي"
 
 #: apps/documents/models.py:313
 msgid "Revert"
-msgstr ""
+msgstr "استرجاع"
 
 #: apps/documents/models.py:338
 msgid "Version Number"
-msgstr ""
+msgstr "رقم الإصدار"
 
 #: apps/documents/models.py:345
 msgid "Original File Name"
-msgstr ""
+msgstr "اسم الملف الأصلي"
 
 #: apps/documents/models.py:349
 msgid "Object Key"
-msgstr ""
+msgstr "مفتاح الكائن"
 
 #: apps/documents/models.py:353
 msgid "File Size"
-msgstr ""
+msgstr "حجم الملف"
 
 #: apps/documents/models.py:356
 msgid "SHA256"
-msgstr ""
+msgstr "SHA256"
 
 #: apps/documents/models.py:360
 msgid "MIME Type"
-msgstr ""
+msgstr "نوع MIME"
 
 #: apps/documents/models.py:368
 msgid "Source Type"
-msgstr ""
+msgstr "نوع المصدر"
+
+msgid "Source type"
+msgstr "نوع المصدر"
+
+msgid "source type"
+msgstr "نوع المصدر"
+
+msgid "Progress Percent"
+msgstr "نسبة التقدم"
+
+msgid "Progress percent"
+msgstr "نسبة التقدم"
+
+msgid "Retry Count"
+msgstr "عدد المحاولات"
+
+msgid "Retry count"
+msgstr "عدد المحاولات"
+
+msgid "Is Dead Letter"
+msgstr "رسالة ميتة"
+
+msgid "Is dead letter"
+msgstr "رسالة ميتة"
 
 #: apps/documents/models.py:374
 msgid "Source Reference"
-msgstr ""
+msgstr "مرجع المصدر"
 
 #: apps/documents/models.py:383
 msgid "OCR Status"
-msgstr ""
+msgstr "حالة OCR"
 
 #: apps/documents/models.py:389
 msgid "Chunking Status"
-msgstr ""
+msgstr "حالة التقسيم"
 
 #: apps/documents/models.py:395 apps/documents/models.py:808
 msgid "Embedding Status"
-msgstr ""
+msgstr "حالة التضمين"
 
 #: apps/documents/models.py:405
 msgid "OCR Started At"
-msgstr ""
+msgstr "بدأ OCR في"
 
 #: apps/documents/models.py:410
 msgid "OCR Failed At"
-msgstr ""
+msgstr "فشل OCR في"
 
 #: apps/documents/models.py:415
 msgid "OCR Completed At"
-msgstr ""
+msgstr "اكتمل OCR في"
 
 #: apps/documents/models.py:420
 msgid "Chunk Started At"
-msgstr ""
+msgstr "بدأ التقسيم في"
 
 #: apps/documents/models.py:425
 msgid "Chunk Failed At"
-msgstr ""
+msgstr "فشل التقسيم في"
 
 #: apps/documents/models.py:430
 msgid "Chunk Completed At"
-msgstr ""
+msgstr "اكتمل التقسيم في"
 
 #: apps/documents/models.py:435
 msgid "Embedding Started At"
-msgstr ""
+msgstr "بدأ التضمين في"
 
 #: apps/documents/models.py:440
 msgid "Embedding Failed At"
-msgstr ""
+msgstr "فشل التضمين في"
 
 #: apps/documents/models.py:445
 msgid "Embedding Completed At"
-msgstr ""
+msgstr "اكتمل التضمين في"
 
 #: apps/documents/models.py:454
 msgid "OCR Error Code"
-msgstr ""
+msgstr "رمز خطأ OCR"
 
 #: apps/documents/models.py:460
 msgid "OCR Error Message"
-msgstr ""
+msgstr "رسالة خطأ OCR"
 
 #: apps/documents/models.py:465
 msgid "Chunk Error Code"
-msgstr ""
+msgstr "رمز خطأ التقسيم"
 
 #: apps/documents/models.py:471
 msgid "Chunk Error Message"
-msgstr ""
+msgstr "رسالة خطأ التقسيم"
 
 #: apps/documents/models.py:476 apps/documents/models.py:857
 msgid "Embedding Error Code"
-msgstr ""
+msgstr "رمز خطأ التضمين"
 
 #: apps/documents/models.py:482 apps/documents/models.py:863
 msgid "Embedding Error Message"
-msgstr ""
+msgstr "رسالة خطأ التضمين"
 
 #: apps/documents/models.py:491 apps/documents/models.py:760
 msgid "Language"
-msgstr ""
+msgstr "اللغة"
 
 #: apps/documents/models.py:496
 msgid "Extracted Text"
-msgstr ""
+msgstr "النص المستخرج"
 
 #: apps/documents/models.py:513
 msgid "Uploaded At"
-msgstr ""
+msgstr "تاريخ الرفع"
 
 #: apps/documents/models.py:699
 msgid "Deleted"
-msgstr ""
+msgstr "محذوف"
 
 #: apps/documents/models.py:725 apps/users/models.py:169
 #: apps/users/models.py:201 apps/users/models.py:226
 msgid "Project"
-msgstr ""
+msgstr "المشروع"
 
 #: apps/documents/models.py:734
 msgid "Document"
-msgstr ""
+msgstr "المستند"
 
 #: apps/documents/models.py:743
 msgid "Document Version"
-msgstr ""
+msgstr "إصدار المستند"
+
+msgid "Document version"
+msgstr "إصدار المستند"
+
+msgid "Document Versions"
+msgstr "إصدارات المستند"
+
+msgid "document version"
+msgstr "إصدار مستند"
+
+msgid "document versions"
+msgstr "إصدارات المستند"
 
 #: apps/documents/models.py:746
 msgid "Chunk Index"
-msgstr ""
+msgstr "فهرس المقطع"
 
 #: apps/documents/models.py:749
 msgid "Is Current"
-msgstr ""
+msgstr "الحالي"
 
 #: apps/documents/models.py:757
 msgid "Text"
-msgstr ""
+msgstr "النص"
 
 #: apps/documents/models.py:764
 msgid "Text Hash"
-msgstr ""
+msgstr "بصمة النص"
 
 #: apps/documents/models.py:768
 msgid "Token Count"
-msgstr ""
+msgstr "عدد الرموز"
 
 #: apps/documents/models.py:773
 msgid "Character Start"
-msgstr ""
+msgstr "بداية المحرف"
 
 #: apps/documents/models.py:778
 msgid "Character End"
-msgstr ""
+msgstr "نهاية المحرف"
 
 #: apps/documents/models.py:783
 msgid "Page Start"
-msgstr ""
+msgstr "بداية الصفحة"
 
 #: apps/documents/models.py:788
 msgid "Page End"
-msgstr ""
+msgstr "نهاية الصفحة"
 
 #: apps/documents/models.py:793
 msgid "Section Path"
-msgstr ""
+msgstr "مسار القسم"
 
 #: apps/documents/models.py:799
 msgid "Source Locator"
-msgstr ""
+msgstr "محدد المصدر"
 
 #: apps/documents/models.py:814
 msgid "Embedding Model"
-msgstr ""
+msgstr "نموذج التضمين"
+
+msgid "OCR Engine"
+msgstr "محرك OCR"
+
+msgid "Ocr engine"
+msgstr "محرك OCR"
+
+msgid "Chunk Strategy"
+msgstr "استراتيجية التقسيم"
+
+msgid "Chunk strategy"
+msgstr "استراتيجية التقسيم"
+
+msgid "Max Retries"
+msgstr "الحد الأقصى لإعادة المحاولة"
+
+msgid "Max retries"
+msgstr "الحد الأقصى لإعادة المحاولة"
+
+msgid "Auto Ingest On Upload"
+msgstr "إدخال تلقائي عند الرفع"
+
+msgid "Auto ingest on upload"
+msgstr "إدخال تلقائي عند الرفع"
 
 #: apps/documents/models.py:820
 msgid "Embedding Dimension"
-msgstr ""
+msgstr "أبعاد التضمين"
 
 #: apps/documents/models.py:825
 msgid "Vector Store"
-msgstr ""
+msgstr "مخزن المتجهات"
 
 #: apps/documents/models.py:831
 msgid "Vector Index"
-msgstr ""
+msgstr "فهرس المتجهات"
 
 #: apps/documents/models.py:837
 msgid "Vector ID"
-msgstr ""
+msgstr "معرّف المتجه"
 
 #: apps/documents/models.py:843
 msgid "Last Indexed At"
-msgstr ""
+msgstr "آخر فهرسة في"
 
 #: apps/documents/models.py:848
 msgid "Index Attempts"
-msgstr ""
+msgstr "محاولات الفهرسة"
 
 #: apps/documents/models.py:852
 msgid "Next Retry At"
-msgstr ""
+msgstr "إعادة المحاولة التالية في"
 
 #: apps/documents/models.py:890
 msgid "Deleted At"
-msgstr ""
+msgstr "تاريخ الحذف"
 
 #: apps/ingestion/enums.py:6
 msgid "Created"
-msgstr ""
+msgstr "تم الإنشاء"
 
 #: apps/ingestion/enums.py:7 core/components/ingestion_charts.py:221
 msgid "Validating"
-msgstr ""
+msgstr "جارٍ التحقق"
 
 #: apps/ingestion/enums.py:8 core/components/ingestion_charts.py:222
 msgid "Scanning"
-msgstr ""
+msgstr "جارٍ الفحص"
 
 #: apps/ingestion/enums.py:9 core/components/ingestion_charts.py:223
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 #: apps/ingestion/enums.py:10 core/components/ingestion_charts.py:224
 msgid "Chunking"
-msgstr ""
+msgstr "التقسيم"
 
 #: apps/ingestion/enums.py:11 core/components/ingestion_charts.py:225
 msgid "Embedding"
-msgstr ""
+msgstr "التضمين"
 
 #: apps/ingestion/enums.py:12 core/components/ingestion_charts.py:226
 msgid "Vector Push"
-msgstr ""
+msgstr "دفع المتجهات"
 
 #: apps/ingestion/enums.py:13 core/components/ingestion_charts.py:56
 #: core/components/ingestion_charts.py:227
 msgid "Verified"
-msgstr ""
+msgstr "تم التحقق"
 
 #: apps/ingestion/enums.py:15 apps/ingestion/enums.py:23
 msgid "Retrying"
-msgstr ""
+msgstr "إعادة المحاولة"
 
 #: apps/ingestion/enums.py:16 apps/ingestion/enums.py:24
 msgid "Cancelled"
-msgstr ""
+msgstr "أُلغي"
 
 #: apps/ingestion/enums.py:20
 msgid "Started"
-msgstr ""
+msgstr "بدأ"
 
 #: apps/projects/models.py:56 apps/users/models.py:90
 msgid "Name"
-msgstr ""
+msgstr "الاسم"
+
+msgid "Slug"
+msgstr "المعرف النصي"
+
+msgid "Provider Type"
+msgstr "نوع المزود"
+
+msgid "Provider type"
+msgstr "نوع المزود"
+
+msgid "Model Type"
+msgstr "نوع النموذج"
+
+msgid "Model type"
+msgstr "نوع النموذج"
+
+msgid "Provider"
+msgstr "المزوّد"
+
+msgid "provider"
+msgstr "المزوّد"
+
+msgid "Model ID"
+msgstr "معرّف النموذج"
+
+msgid "Model id"
+msgstr "معرّف النموذج"
+
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+msgid "Display name"
+msgstr "الاسم المعروض"
+
+msgid "Classifier Model"
+msgstr "نموذج المصنِّف"
+
+msgid "Classifier model"
+msgstr "نموذج المصنِّف"
+
+msgid "Default Embedding Model"
+msgstr "نموذج التضمين الافتراضي"
+
+msgid "Default embedding model"
+msgstr "نموذج التضمين الافتراضي"
+
+msgid "Budget"
+msgstr "الميزانية"
+
+msgid "budget"
+msgstr "الميزانية"
+
+msgid "Health"
+msgstr "الحالة الصحية"
+
+msgid "Available"
+msgstr "متاح"
+
+msgid "Base URL"
+msgstr "الرابط الأساسي"
+
+msgid "Base url"
+msgstr "الرابط الأساسي"
+
+msgid "Context Window"
+msgstr "سياق النافذة"
+
+msgid "Context window"
+msgstr "سياق النافذة"
 
 #: apps/projects/models.py:67
 msgid "Project Code"
-msgstr ""
+msgstr "رمز المشروع"
 
 #: apps/projects/models.py:87
 msgid "Project State"
-msgstr ""
+msgstr "حالة المشروع"
 
 #: apps/projects/models.py:94
 msgid "State Reason"
-msgstr ""
+msgstr "سبب الحالة"
 
 #: apps/projects/models.py:115
 msgid "Created By"
-msgstr ""
+msgstr "أُنشئ بواسطة"
 
 #: apps/projects/models.py:205
 msgid "Read"
-msgstr ""
+msgstr "قراءة"
 
 #: apps/projects/models.py:206
 msgid "Contribute Documents"
-msgstr ""
+msgstr "المساهمة بالمستندات"
 
 #: apps/projects/models.py:207
 msgid "Manage"
-msgstr ""
+msgstr "إدارة"
 
 #: apps/projects/models.py:219
 msgid "Project Of a Company"
-msgstr ""
+msgstr "مشروع لشركة"
 
 #: apps/projects/models.py:227
 msgid "Company to access"
-msgstr ""
+msgstr "الشركة المطلوب الوصول إليها"
 
 #: apps/projects/models.py:235
 msgid "Access Level"
-msgstr ""
+msgstr "مستوى الوصول"
 
 #: apps/projects/models.py:243
 msgid "Access State"
-msgstr ""
+msgstr "حالة الوصول"
 
 #: apps/projects/models.py:255
 msgid "Granted By"
-msgstr ""
+msgstr "ممنوح بواسطة"
 
 #: apps/projects/models.py:258
 msgid "Granted At"
-msgstr ""
+msgstr "تاريخ المنح"
 
 #: apps/projects/models.py:335
 msgid "Project Admin"
-msgstr ""
+msgstr "مدير المشروع"
 
 #: apps/projects/models.py:336
 msgid "Editor"
-msgstr ""
+msgstr "محرر"
 
 #: apps/projects/models.py:338
 msgid "Auditor"
-msgstr ""
+msgstr "مدقق"
 
 #: apps/projects/models.py:354 apps/projects/models.py:362
 #: config/settings.py:304
 msgid "Project Memberships"
-msgstr ""
+msgstr "عضويات المشاريع"
+
+msgid "Project Membership"
+msgstr "عضوية مشروع"
+
+msgid "project membership"
+msgstr "عضوية مشروع"
+
+msgid "project memberships"
+msgstr "عضويات المشاريع"
 
 #: apps/projects/models.py:365
 msgid "Role in Project"
-msgstr ""
+msgstr "الدور في المشروع"
 
 #: apps/projects/models.py:376
 msgid "Membership State"
-msgstr ""
+msgstr "حالة العضوية"
 
 #: apps/users/admin.py:31
 msgid "Rotate token version"
-msgstr ""
+msgstr "تدوير إصدار الرمز"
 
 #: apps/users/admin.py:35
 msgid "Token version rotated."
-msgstr ""
+msgstr "تم تدوير إصدار الرمز."
 
 #: apps/users/models.py:18
 msgid "Department Name"
-msgstr ""
+msgstr "اسم القسم"
 
 #: apps/users/models.py:54
 msgid "Password Expire"
-msgstr ""
+msgstr "انتهاء كلمة المرور"
 
 #: apps/users/models.py:60
 msgid "Token Version"
-msgstr ""
+msgstr "إصدار الرمز"
+
+msgid "Department"
+msgstr "قسم"
 
 #: apps/users/models.py:72
 msgid "Position"
-msgstr ""
+msgstr "المنصب"
 
 #: apps/users/models.py:100
 msgid "Level"
-msgstr ""
+msgstr "المستوى"
 
 #: apps/users/models.py:105 config/settings.py:283
 msgid "Permissions"
-msgstr ""
+msgstr "الصلاحيات"
+
+msgid "Permission"
+msgstr "صلاحية"
 
 #: apps/users/models.py:147
 msgid "Assigned At"
-msgstr ""
+msgstr "تاريخ التعيين"
 
 #: apps/users/models.py:167 apps/users/models.py:199 apps/users/models.py:224
 msgid "System"
-msgstr ""
+msgstr "النظام"
 
 #: apps/users/models.py:173
 msgid "Module"
-msgstr ""
+msgstr "الوحدة"
 
 #: apps/users/models.py:174 apps/users/models.py:206 apps/users/models.py:231
 msgid "Scope"
-msgstr ""
+msgstr "النطاق"
 
 #: config/settings.py:164
 msgid "French"
-msgstr ""
+msgstr "الفرنسية"
 
 #: config/settings.py:166
 msgid "German"
-msgstr ""
+msgstr "الألمانية"
 
 #: config/settings.py:263 templates/admin/index.html:5
 msgid "Dashboard"
@@ -800,6 +968,9 @@ msgstr "الهوية والصلاحيات"
 msgid "Users"
 msgstr "المستخدمون"
 
+msgid "User"
+msgstr "مستخدم"
+
 #: config/settings.py:274
 msgid "Departments"
 msgstr "الأقسام"
@@ -816,6 +987,9 @@ msgstr "الأدوار"
 msgid "Role Assignments"
 msgstr "تعيينات الأدوار"
 
+msgid "Role Assignment"
+msgstr "تعيين دور"
+
 #: config/settings.py:288 config/settings.py:292 config/settings.py:348
 msgid "Companies"
 msgstr "الشركات"
@@ -823,6 +997,18 @@ msgstr "الشركات"
 #: config/settings.py:293 config/settings.py:349
 msgid "Memberships"
 msgstr "العضويات"
+
+msgid "Company Membership"
+msgstr "عضوية شركة"
+
+msgid "Company Memberships"
+msgstr "عضويات الشركات"
+
+msgid "company membership"
+msgstr "عضوية شركة"
+
+msgid "company memberships"
+msgstr "عضويات الشركات"
 
 #: config/settings.py:294 config/settings.py:350
 msgid "Cert Types"
@@ -832,13 +1018,43 @@ msgstr "أنواع الشهادات"
 msgid "Certifications"
 msgstr "الشهادات"
 
+msgid "Company Certification"
+msgstr "شهادة شركة"
+
+msgid "Company Certifications"
+msgstr "شهادات الشركات"
+
+msgid "company certification"
+msgstr "شهادة شركة"
+
+msgid "company certifications"
+msgstr "شهادات الشركات"
+
 #: config/settings.py:299 config/settings.py:303 config/settings.py:357
 msgid "Projects"
 msgstr "المشاريع"
 
+msgid "project"
+msgstr "مشروع"
+
+msgid "projects"
+msgstr "مشاريع"
+
 #: config/settings.py:305 config/settings.py:359
 msgid "Company Access"
 msgstr "وصول الشركات"
+
+msgid "Project Company Access"
+msgstr "وصول الشركة إلى المشروع"
+
+msgid "Project Company Accesses"
+msgstr "وصول الشركات إلى المشاريع"
+
+msgid "project company access"
+msgstr "وصول الشركة إلى المشروع"
+
+msgid "project company accesses"
+msgstr "وصول الشركات إلى المشاريع"
 
 #: config/settings.py:309
 msgid "Document Management"
@@ -849,6 +1065,12 @@ msgstr "إدارة المستندات"
 msgid "Documents"
 msgstr "المستندات"
 
+msgid "document"
+msgstr "مستند"
+
+msgid "documents"
+msgstr "مستندات"
+
 #: config/settings.py:314
 msgid "Versions"
 msgstr "الإصدارات"
@@ -857,9 +1079,30 @@ msgstr "الإصدارات"
 msgid "Chunks"
 msgstr "المقاطع"
 
+msgid "Document Chunk"
+msgstr "مقطع مستند"
+
+msgid "Document Chunks"
+msgstr "مقاطع المستند"
+
+msgid "document chunk"
+msgstr "مقطع مستند"
+
+msgid "document chunks"
+msgstr "مقاطع المستند"
+
 #: config/settings.py:316
 msgid "Categories"
 msgstr "التصنيفات"
+
+msgid "category"
+msgstr "تصنيف"
+
+msgid "categories"
+msgstr "تصنيفات"
+
+msgid "categorys"
+msgstr "تصنيفات"
 
 #: config/settings.py:317
 msgid "Tags"
@@ -869,8 +1112,29 @@ msgstr "الوسوم"
 msgid "Ingestion Pipeline"
 msgstr "مسار الإدخال والمعالجة"
 
+msgid "Ingestion Pipeline Config"
+msgstr "إعداد مسار الإدخال والمعالجة"
+
+msgid "Ingestion Pipeline Configs"
+msgstr "إعدادات مسار الإدخال والمعالجة"
+
+msgid "Ingestion pipeline config"
+msgstr "إعداد مسار الإدخال والمعالجة"
+
+msgid "Ingestion pipeline configs"
+msgstr "إعدادات مسار الإدخال والمعالجة"
+
 #: config/settings.py:326
 msgid "Ingestion Jobs"
+msgstr "مهام الإدخال"
+
+msgid "Ingestion Job"
+msgstr "مهمة إدخال"
+
+msgid "ingestion job"
+msgstr "مهمة إدخال"
+
+msgid "ingestion jobs"
 msgstr "مهام الإدخال"
 
 #: config/settings.py:333 templates/admin/index.html:69
@@ -951,7 +1215,9 @@ msgstr "حجم الإدخال — آخر 30 يومًا"
 
 #: templates/admin/index.html:81
 msgid "Shows verified vs failed daily jobs with cumulative verified trend."
-msgstr "يعرض المهام المتحقق منها مقابل الفاشلة يوميًا مع اتجاه تراكمي للمهام المتحقق منها."
+msgstr ""
+"يعرض المهام المتحقق منها مقابل الفاشلة يوميًا مع اتجاه تراكمي للمهام المتحقق"
+" منها."
 
 #: templates/admin/index.html:86
 msgid "Active Jobs by Step"
@@ -1020,3 +1286,153 @@ msgstr "بوابة الذكاء الاصطناعي — منظومة الحوكم
 
 msgid "Document Intelligence & Governance"
 msgstr "ذكاء المستندات والحوكمة"
+
+msgid "Data Sources"
+msgstr "مصادر البيانات"
+
+msgid "Data Source"
+msgstr "مصدر بيانات"
+
+msgid "data source"
+msgstr "مصدر بيانات"
+
+msgid "data sources"
+msgstr "مصادر البيانات"
+
+msgid "Vault Entries"
+msgstr "مدخلات الخزنة"
+
+msgid "Secret Vault Entry"
+msgstr "مدخل خزنة سري"
+
+msgid "Secret Vault Entries"
+msgstr "مدخلات الخزنة السرية"
+
+msgid "secret vault entry"
+msgstr "مدخل خزنة سري"
+
+msgid "secret vault entries"
+msgstr "مدخلات الخزنة السرية"
+
+msgid "secret vault entrys"
+msgstr "مدخلات الخزنة السرية"
+
+msgid "Source Sync Jobs"
+msgstr "مهام مزامنة المصادر"
+
+msgid "Source Sync Job"
+msgstr "مهمة مزامنة مصدر"
+
+msgid "source sync job"
+msgstr "مهمة مزامنة مصدر"
+
+msgid "source sync jobs"
+msgstr "مهام مزامنة المصادر"
+
+msgid "Source Items"
+msgstr "عناصر المصدر"
+
+msgid "Source Item"
+msgstr "عنصر مصدر"
+
+msgid "source item"
+msgstr "عنصر مصدر"
+
+msgid "source items"
+msgstr "عناصر المصدر"
+
+msgid "AI Configuration"
+msgstr "إعدادات الذكاء الاصطناعي"
+
+msgid "Model Providers"
+msgstr "مزودو النماذج"
+
+msgid "Model Provider"
+msgstr "مزود نموذج"
+
+msgid "Model providers"
+msgstr "مزودو النماذج"
+
+msgid "model providers"
+msgstr "مزودو النماذج"
+
+msgid "Model Registration"
+msgstr "تسجيل نموذج"
+
+msgid "Model Registrations"
+msgstr "تسجيلات النماذج"
+
+msgid "Model registrations"
+msgstr "تسجيلات النماذج"
+
+msgid "model registrations"
+msgstr "تسجيلات النماذج"
+
+msgid "Model Registry"
+msgstr "سجل النماذج"
+
+msgid "Orchestrator Config"
+msgstr "إعدادات المنسّق"
+
+msgid "Orchestrator Configs"
+msgstr "إعدادات المنسّق"
+
+msgid "Orchestrator configs"
+msgstr "إعدادات المنسّق"
+
+msgid "orchestrator configs"
+msgstr "إعدادات المنسّق"
+
+msgid "Agent Definition"
+msgstr "تعريف وكيل"
+
+msgid "Agent Definitions"
+msgstr "تعريفات الوكلاء"
+
+msgid "Agent definitions"
+msgstr "تعريفات الوكلاء"
+
+msgid "agent definitions"
+msgstr "تعريفات الوكلاء"
+
+msgid "Agents"
+msgstr "الوكلاء"
+
+msgid "Request Logs"
+msgstr "سجلات الطلبات"
+
+msgid "Audit"
+msgstr "التدقيق"
+
+msgid "Providers"
+msgstr "المزوّدون"
+
+msgid "Models"
+msgstr "النماذج"
+
+msgid "Config"
+msgstr "الإعدادات"
+
+msgid "Logs"
+msgstr "السجلات"
+
+msgid "Orchestrator Request Log"
+msgstr "سجل طلبات المنسّق"
+
+msgid "Orchestrator Request Logs"
+msgstr "سجلات طلبات المنسّق"
+
+msgid "Type to search"
+msgstr "اكتب للبحث"
+
+msgid "Reset filters"
+msgstr "إعادة ضبط عوامل التصفية"
+
+msgid "No results found"
+msgstr "لا توجد نتائج"
+
+msgid ""
+"This page yielded into no results. Create a new item or reset your filters."
+msgstr ""
+"لم يتم العثور على نتائج في هذه الصفحة. أنشئ عنصرًا جديدًا أو أعد ضبط عوامل "
+"التصفية."

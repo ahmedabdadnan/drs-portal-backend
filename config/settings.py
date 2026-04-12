@@ -218,6 +218,11 @@ ORCHESTRATOR_URL = os.environ.get(
     "ORCHESTRATOR_URL", "http://fastapi-orchestrator.ai-orchestrator.svc.cluster.local:8000"
 )
 ORCHESTRATOR_INTERNAL_TOKEN = os.environ.get("ORCHESTRATOR_INTERNAL_TOKEN", "dev-internal-token")
+ORCHESTRATOR_INTERNAL_TOKENS = [token.strip() for token in os.environ.get("ORCHESTRATOR_INTERNAL_TOKENS", "").split(",") if token.strip()]
+# Reject bearer secrets shorter than this (0 = disabled). Mitigates accidental weak static tokens in prod.
+ORCHESTRATOR_INTERNAL_TOKEN_MIN_LENGTH = int(os.environ.get("ORCHESTRATOR_INTERNAL_TOKEN_MIN_LENGTH", "12"))
+# DRF throttle for /api/v1/ai-config/* internal routes (IP-based). Use "0", "off", or "none" to disable.
+INTERNAL_AI_CONFIG_THROTTLE_RATE = os.environ.get("INTERNAL_AI_CONFIG_THROTTLE_RATE", "3000/min")
 FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "6M3clE6YfIg7J3lCNfZ_OZxQ4GzQ6k2gXUhtX6FaVnY=")
 
 AUTH_USER_MODEL = "users.User"

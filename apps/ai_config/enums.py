@@ -30,3 +30,9 @@ class SyncStatus(models.TextChoices):
     PENDING = "pending", _("Pending")
     SYNCED = "synced", _("Synced")
     FAILED = "failed", _("Failed")
+
+
+class AgentAvailability(models.TextChoices):
+    COMPANY_ONLY = "company_only", _("Company Only")
+    SELECTED_COMPANIES = "selected_companies", _("Selected Companies")
+    ALL_COMPANIES = "all_companies", _("All Companies")

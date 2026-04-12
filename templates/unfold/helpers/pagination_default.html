@@ -1,0 +1,52 @@
+{% load unfold_list i18n theme %}
+{% get_current_language_bidi as IS_BIDI %}
+
+{% if pagination_required %}
+    {% for i in page_range %}
+        <div class="{% if forloop.last %}pr-2{% else %}pr-4{% endif %}">
+            {% paginator_number cl i %}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="py-4">
+    {% if pagination_required %}
+        -
+    {% endif %}
+
+    {{ cl.result_count }}
+
+    {% if cl.result_count == 1 %}
+        {% if cl.opts.model_name == "ingestionjob" %}
+            {% trans "Ingestion Job" %}
+        {% elif cl.opts.model_name == "ingestionpipelineconfig" %}
+            {% trans "Ingestion Pipeline Config" %}
+        {% elif cl.opts.model_name == "modelprovider" %}
+            {% trans "Model Provider" %}
+        {% elif cl.opts.model_name == "modelregistration" %}
+            {% trans "Model Registration" %}
+        {% elif cl.opts.model_name == "orchestratorconfig" %}
+            {% trans "Orchestrator Config" %}
+        {% elif cl.opts.model_name == "agentdefinition" %}
+            {% trans "Agent Definition" %}
+        {% else %}
+            {{ cl.opts.verbose_name|trans_value }}
+        {% endif %}
+    {% else %}
+        {% if cl.opts.model_name == "ingestionjob" %}
+            {% trans "Ingestion Jobs" %}
+        {% elif cl.opts.model_name == "ingestionpipelineconfig" %}
+            {% trans "Ingestion Pipeline Configs" %}
+        {% elif cl.opts.model_name == "modelprovider" %}
+            {% trans "Model Providers" %}
+        {% elif cl.opts.model_name == "modelregistration" %}
+            {% trans "Model Registrations" %}
+        {% elif cl.opts.model_name == "orchestratorconfig" %}
+            {% trans "Orchestrator Configs" %}
+        {% elif cl.opts.model_name == "agentdefinition" %}
+            {% trans "Agent Definitions" %}
+        {% else %}
+            {{ cl.opts.verbose_name_plural|trans_value }}
+        {% endif %}
+    {% endif %}
+</div>

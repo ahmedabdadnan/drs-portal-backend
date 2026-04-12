@@ -56,14 +56,17 @@ class IngestionApiTests(APITestCase):
             "ingestion.source.credentials.test",
         ]
         for code in codes:
-            perm = Permission.objects.create(code=code, module="ingestion")
-            RolePermission.objects.create(role=role, permission=perm)
+            perm = Permission.objects.get(code=code)
+            RolePermission.objects.get_or_create(role=role, permission=perm)
         RoleAssignment.objects.create(user=user, role=role, scope=RoleAssignment.Scope.SYSTEM)
         self.client.force_authenticate(user)
 
     def test_ingestion_status_authenticated(self):
         response = self.client.get("/api/v1/ingestion/status/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data.get("scope"), "platform")
+        self.assertEqual(response.data.get("component"), "ingestion")
+        self.assertTrue(response.data.get("ok"))
 
     def test_ingestion_jobs_endpoints(self):
         job = IngestionService.start_ingestion(self.version, triggered_by=self.user)

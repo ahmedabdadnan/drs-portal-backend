@@ -6,8 +6,9 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
-from apps.ai_config.enums import AgentState, HealthStatus, ModelType, ProviderType, SyncStatus
+from apps.ai_config.enums import AgentAvailability, AgentState, HealthStatus, ModelType, ProviderType, SyncStatus
 from apps.ai_config.exceptions import AgentAlreadyDefaultError, BudgetExceededError, ModelTypeMismatchError
 from apps.ingestion.events import emit_event
 
@@ -38,6 +39,8 @@ class ModelProvider(BaseEntity):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Model Provider")
+        verbose_name_plural = _("Model Providers")
         constraints = [models.UniqueConstraint(fields=["company", "slug"], name="uq_ai_provider_company_slug")]
         indexes = [
             models.Index(fields=["company", "provider_type"]),
@@ -82,6 +85,8 @@ class ModelRegistration(BaseEntity):
     notes = models.TextField(null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Model Registration")
+        verbose_name_plural = _("Model Registrations")
         constraints = [models.UniqueConstraint(fields=["provider", "model_id"], name="uq_ai_model_provider_modelid")]
         indexes = [
             models.Index(fields=["company", "model_type", "is_available"]),
@@ -119,6 +124,10 @@ class OrchestratorConfig(BaseEntity):
         default="I don't have enough information to answer that question based on the available documents."
     )
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Orchestrator Config")
+        verbose_name_plural = _("Orchestrator Configs")
 
     @classmethod
     def get_or_create_default(cls, company):
@@ -200,6 +209,16 @@ class AgentDefinition(BaseEntity):
     retrieval_score_threshold = models.FloatField(default=0.7)
 
     state = models.CharField(max_length=20, choices=AgentState.choices, default=AgentState.ACTIVE)
+    availability = models.CharField(
+        max_length=30,
+        choices=AgentAvailability.choices,
+        default=AgentAvailability.COMPANY_ONLY,
+    )
+    available_companies = models.ManyToManyField(
+        "companies.Company",
+        related_name="shared_agent_definitions",
+        blank=True,
+    )
     is_default = models.BooleanField(default=False)
     priority = models.PositiveSmallIntegerField(default=100)
     last_synced_at = models.DateTimeField(null=True, blank=True)
@@ -210,6 +229,8 @@ class AgentDefinition(BaseEntity):
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 
     class Meta:
+        verbose_name = _("Agent Definition")
+        verbose_name_plural = _("Agent Definitions")
         constraints = [models.UniqueConstraint(fields=["company", "slug"], name="uq_agent_company_slug")]
         indexes = [
             models.Index(fields=["company", "state"]),
@@ -223,6 +244,9 @@ class AgentDefinition(BaseEntity):
             raise ModelTypeMismatchError("chat_model must be a chat model.")
         if self.embedding_model and self.embedding_model.model_type != ModelType.EMBEDDING:
             raise ModelTypeMismatchError("embedding_model must be an embedding model.")
+        if self.availability == AgentAvailability.SELECTED_COMPANIES and self.pk:
+            if not self.available_companies.exists():
+                raise ValidationError({"available_companies": "Select at least one company for selected_companies availability."})
         super().clean()
 
     def _mark_pending_sync(self):
@@ -310,6 +334,15 @@ class AgentDefinition(BaseEntity):
         self._mark_pending_sync()
         self.save(update_fields=["is_default", "updated_by", "sync_status", "sync_error", "updated_at"])
 
+    def is_available_for_company(self, company_id):
+        if str(self.company_id) == str(company_id):
+            return True
+        if self.availability == AgentAvailability.ALL_COMPANIES:
+            return True
+        if self.availability == AgentAvailability.SELECTED_COMPANIES:
+            return self.available_companies.filter(id=company_id).exists()
+        return False
+
 
 class OrchestratorRequestLog(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -343,6 +376,8 @@ class OrchestratorRequestLog(models.Model):
     error_code = models.CharField(max_length=50, null=True, blank=True)
 
     class Meta:
+        verbose_name = _("Orchestrator Request Log")
+        verbose_name_plural = _("Orchestrator Request Logs")
         indexes = [
             models.Index(fields=["company", "timestamp"]),
             models.Index(fields=["company", "user", "timestamp"]),

@@ -1,0 +1,116 @@
+{% load i18n theme %}
+{% get_current_language_bidi as IS_BIDI %}
+
+<thead>
+    <tr>
+        {% if cl.model_admin.ordering_field %}
+            <th></th>
+        {% endif %}
+
+        {% if cl.model_admin.list_sections|length > 0 %}
+            <th></th>
+        {% endif %}
+
+        {% for header in result_headers %}
+            <th class="align-middle font-semibold py-2 {% if IS_BIDI %}text-right{% else %}text-left{% endif %} text-font-important-light dark:text-font-important-dark whitespace-nowrap {{ header.class_attrib }} {% if "action-toggle" in header.text and forloop.counter == 1 %}lg:px-3 lg:w-10{% else %}hidden px-3 lg:table-cell{% endif %}" scope="col">
+                <div class="flex items-center">
+                    <div class="text">
+                        {% if IS_BIDI and "column-chunk_strategy" in header.class_attrib %}
+                            {% with forced_label="استراتيجية التقسيم" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and "column-ocr_engine" in header.class_attrib %}
+                            {% with forced_label="محرك OCR" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-max_retries" in header.class_attrib or header.text|lower == "max retries") %}
+                            {% with forced_label="الحد الأقصى لإعادة المحاولة" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and "column-embedding_model" in header.class_attrib %}
+                            {% with forced_label="نموذج التضمين" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-auto_ingest_on_upload" in header.class_attrib or header.text|lower == "auto ingest on upload") %}
+                            {% with forced_label="إدخال تلقائي عند الرفع" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-slug" in header.class_attrib or header.text|lower == "slug") %}
+                            {% with forced_label="المعرف النصي" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-provider_type" in header.class_attrib or header.text|lower == "provider type") %}
+                            {% with forced_label="نوع المزود" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-display_health" in header.class_attrib or header.text|lower == "health") %}
+                            {% with forced_label="الحالة الصحية" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-display_available" in header.class_attrib or header.text|lower == "available") %}
+                            {% with forced_label="متاح" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-base_url" in header.class_attrib or header.text|lower == "base url") %}
+                            {% with forced_label="الرابط الأساسي" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-context_window" in header.class_attrib or header.text|lower == "context window") %}
+                            {% with forced_label="سياق النافذة" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% elif IS_BIDI and ("column-company" in header.class_attrib or header.text|lower == "company") %}
+                            {% with forced_label="الشركة" %}
+                                {% if header.sortable %}<a href="{{ header.url_primary }}">{{ forced_label }}</a>{% else %}<span>{{ forced_label }}</span>{% endif %}
+                            {% endwith %}
+                        {% else %}
+                        {% if header.sortable %}
+                            <a href="{{ header.url_primary }}">
+                                {% if IS_BIDI and "column-company" in header.class_attrib %}الشركة{% else %}{{ header.text|translate_admin_header:header.class_attrib|capfirst }}{% endif %}
+                            </a>
+                        {% else %}
+                            {% if "action-toggle" in header.text and forloop.counter == 1 %}
+                                <label class="flex flex-row items-center gap-2">
+                                    {% if IS_BIDI and "column-company" in header.class_attrib %}الشركة{% else %}{{ header.text|translate_admin_header:header.class_attrib|capfirst }}{% endif %}
+
+                                    <span class="block font-normal lg:hidden">
+                                        {% trans "Select all rows"%}
+                                    </span>
+                                </label>
+                            {% else %}
+                                <span>
+                                    {% if IS_BIDI and "column-company" in header.class_attrib %}الشركة{% else %}{{ header.text|translate_admin_header:header.class_attrib|capfirst }}{% endif %}
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                        {% endif %}
+                    </div>
+
+                    {% if header.sortable %}
+                        {% if header.sort_priority > 0 %}
+                            <div class="sortoptions flex items-center ml-2">
+                                <a href="{{ header.url_toggle }}" class="flex items-center leading-none text-base-400 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400 toggle {% if header.ascending %}ascending{% else %}descending{% endif %}" title="{% translate "Toggle sorting" %}">
+                                    {% if header.ascending %}
+                                        <span class="block material-symbols-outlined">arrow_circle_down</span>
+                                    {% else %}
+                                        <span class="block material-symbols-outlined">arrow_circle_up</span>
+                                    {% endif %}
+                                </a>
+
+                                <a class="sortremove flex items-center leading-none ml-1 text-base-400 dark:text-base-500 transition-all hover:text-red-700 dark:hover:text-red-500" href="{{ header.url_remove }}" title="{% translate "Remove from sorting" %}">
+                                    <span class="block material-symbols-outlined">cancel</span>
+                                </a>
+                            </div>
+
+                            {% if num_sorted_fields > 1 %}
+                                <span class="sortpriority font-medium ml-2 text-xs" title="{% blocktranslate with priority_number=header.sort_priority %}Sorting priority: {{ priority_number }}{% endblocktranslate %}">
+                                    {{ header.sort_priority }}
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </th>
+        {% endfor %}
+    </tr>
+</thead>

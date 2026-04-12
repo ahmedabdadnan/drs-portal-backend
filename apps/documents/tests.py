@@ -3,10 +3,13 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
 from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from apps.companies.models import Company
 from apps.documents.models import Document, DocumentChunk, DocumentVersion
 from apps.projects.models import Project
+from apps.users.models import Permission, Role, RoleAssignment, RolePermission
 
 
 class DocumentChunkModelTests(TestCase):
@@ -329,3 +332,110 @@ class DocumentVersionModelTests(TestCase):
         version.mark_embedding_completed()
         version.refresh_from_db()
         self.assertIsNotNone(version.embedding_completed_at)
+
+
+class DocumentApiScopingTests(APITestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(
+            username="docs_scope_user",
+            password="pass1234",
+            email="docs_scope_user@example.com",
+        )
+        self.other_user = user_model.objects.create_user(
+            username="docs_scope_other",
+            password="pass1234",
+            email="docs_scope_other@example.com",
+        )
+
+        self.company_a = Company.objects.create(
+            name="Docs Company A",
+            code="DOC-A",
+            primary_contact_name="A",
+            primary_contact_email="a@docs.test",
+            billing_email="a-billing@docs.test",
+        )
+        self.company_b = Company.objects.create(
+            name="Docs Company B",
+            code="DOC-B",
+            primary_contact_name="B",
+            primary_contact_email="b@docs.test",
+            billing_email="b-billing@docs.test",
+        )
+        from apps.companies.models import CompanyMembership
+        CompanyMembership.objects.create(company=self.company_a, user=self.user)
+        CompanyMembership.objects.create(company=self.company_b, user=self.other_user)
+
+        self.project_a = Project.objects.create(
+            company=self.company_a,
+            name="Docs A",
+            code="DOCA-P",
+            description="A",
+            created_by=self.user,
+        )
+        self.project_b = Project.objects.create(
+            company=self.company_b,
+            name="Docs B",
+            code="DOCB-P",
+            description="B",
+            created_by=self.other_user,
+        )
+        self.document_a = Document.objects.create(project=self.project_a, title="Doc A", created_by=self.user)
+        self.document_b = Document.objects.create(project=self.project_b, title="Doc B", created_by=self.other_user)
+        self.version_a = DocumentVersion.objects.create(
+            document=self.document_a,
+            version_number=1,
+            original_file_name="a.pdf",
+            file_path="a.pdf",
+            file_size=10,
+            file_hash="1" * 64,
+            mime_type="application/pdf",
+            uploaded_by=self.user,
+            language="en",
+        )
+        self.version_b = DocumentVersion.objects.create(
+            document=self.document_b,
+            version_number=1,
+            original_file_name="b.pdf",
+            file_path="b.pdf",
+            file_size=10,
+            file_hash="2" * 64,
+            mime_type="application/pdf",
+            uploaded_by=self.other_user,
+            language="en",
+        )
+        DocumentChunk.objects.create(document_version=self.version_a, chunk_index=0, text="A", language="en")
+        DocumentChunk.objects.create(document_version=self.version_b, chunk_index=0, text="B", language="en")
+
+        role = Role.objects.create(name="Docs Scope Role", level=1, permissions={})
+        for code in ("documents.manage", "documents.version.manage", "documents.chunk.manage"):
+            perm, _ = Permission.objects.get_or_create(code=code, defaults={"module": "documents", "scope": Permission.Scope.COMPANY})
+            RolePermission.objects.get_or_create(role=role, permission=perm)
+        RoleAssignment.objects.create(user=self.user, role=role, scope=RoleAssignment.Scope.SYSTEM)
+        self.client.force_authenticate(self.user)
+
+    def test_documents_list_is_tenant_scoped(self):
+        response = self.client.get("/api/v1/documents/documents/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        titles = {item["title"] for item in response.data}
+        self.assertIn("Doc A", titles)
+        self.assertNotIn("Doc B", titles)
+
+    def test_document_versions_list_is_tenant_scoped(self):
+        response = self.client.get("/api/v1/documents/document-versions/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        doc_ids = {item["document"] for item in response.data}
+        self.assertIn(self.document_a.id, doc_ids)
+        self.assertNotIn(self.document_b.id, doc_ids)
+
+    def test_document_chunks_list_is_tenant_scoped(self):
+        response = self.client.get("/api/v1/documents/document-chunks/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        version_ids = {item["document_version"] for item in response.data}
+        self.assertIn(self.version_a.id, version_ids)
+        self.assertNotIn(self.version_b.id, version_ids)
+
+    def test_document_create_rejects_outside_tenant_project(self):
+        payload = {"project": str(self.project_b.id), "title": "Leak Attempt", "state": "draft"}
+        response = self.client.post("/api/v1/documents/documents/", payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
